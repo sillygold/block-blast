@@ -102,14 +102,37 @@
   .btn-icon:active { transform: scale(0.95); }
 
   .status-bar {
-    height: 20px;
+    height: 22px;
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 8px;
     font-size: 12px;
     font-weight: 800;
     color: #6ee7b7;
     flex-shrink: 0;
+  }
+
+  .combo-pill {
+    background: linear-gradient(135deg, #f97316, #ef4444);
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 900;
+    box-shadow: 0 2px 10px rgba(239, 68, 68, 0.5);
+    display: none;
+  }
+
+  .combo-pill.active {
+    display: inline-block;
+    animation: pulseBadge 0.35s ease;
+  }
+
+  @keyframes pulseBadge {
+    0% { transform: scale(0.7); }
+    60% { transform: scale(1.2); }
+    100% { transform: scale(1); }
   }
 
   .board-wrap {
@@ -121,6 +144,29 @@
     padding: 7px;
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
     flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .board-wrap.shake {
+    animation: boardShake 0.28s cubic-bezier(.36,.07,.19,.97) both;
+  }
+
+  .board-wrap.all-clear-flash {
+    animation: allClearGlow 0.75s ease;
+  }
+
+  @keyframes boardShake {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    20% { transform: translate(-4px, 3px) rotate(-0.6deg); }
+    40% { transform: translate(4px, -3px) rotate(0.6deg); }
+    60% { transform: translate(-3px, -2px) rotate(-0.4deg); }
+    80% { transform: translate(3px, 2px) rotate(0.4deg); }
+  }
+
+  @keyframes allClearGlow {
+    0% { box-shadow: 0 0 0 rgba(255, 215, 0, 0); filter: brightness(1); }
+    35% { box-shadow: 0 0 36px rgba(255, 215, 0, 0.95); filter: brightness(1.45); }
+    100% { box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); filter: brightness(1); }
   }
 
   .board {
@@ -136,12 +182,72 @@
   .cell.filled { box-shadow: inset 0 2px 3px rgba(255,255,255,0.45), inset 0 -3px 4px rgba(0,0,0,0.35); }
   .cell.ghost { opacity: 0.52; transform: scale(0.95); }
   .cell.clear-preview { filter: brightness(1.45); box-shadow: 0 0 10px rgba(255,255,255,0.75); }
-  .cell.clearing { animation: popClear 0.32s ease forwards; }
+  .cell.clearing { animation: popClear 0.3s ease forwards; }
 
   @keyframes popClear {
-    0% { transform: scale(1.1); filter: brightness(1.8); }
-    50% { transform: scale(1.25); opacity: 0.8; }
-    100% { transform: scale(0.1); opacity: 0; }
+    0% { transform: scale(1.12); filter: brightness(1.9); }
+    50% { transform: scale(1.28); opacity: 0.85; }
+    100% { transform: scale(0.05); opacity: 0; }
+  }
+
+  /* 플로팅 점수 & 콤보 연출 */
+  .fx-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 50;
+  }
+
+  .float-text {
+    position: absolute;
+    left: 50%;
+    top: 52%;
+    transform: translate(-50%, -50%);
+    font-weight: 900;
+    text-align: center;
+    white-space: nowrap;
+    text-shadow: 0 3px 10px rgba(0, 0, 0, 0.85), 0 0 14px rgba(255, 255, 255, 0.35);
+    animation: floatUpPop 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .float-text .ft-main {
+    display: block;
+    font-size: 24px;
+    color: #ffcf4d;
+  }
+
+  .float-text .ft-sub {
+    display: block;
+    font-size: 14px;
+    color: #6ee7b7;
+    margin-top: 2px;
+  }
+
+  .float-text.all-clear .ft-main {
+    font-size: 28px;
+    color: #fde047;
+    text-shadow: 0 0 18px rgba(250, 204, 21, 0.95), 0 3px 8px #000;
+  }
+
+  @keyframes floatUpPop {
+    0% { opacity: 0; transform: translate(-50%, -20%) scale(0.5); }
+    20% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+    75% { opacity: 1; transform: translate(-50%, -85%) scale(1.0); }
+    100% { opacity: 0; transform: translate(-50%, -115%) scale(0.92); }
+  }
+
+  .spark {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+    animation: sparkFly 0.48s ease-out forwards;
+  }
+
+  @keyframes sparkFly {
+    0% { opacity: 1; transform: translate(0, 0) scale(1.1); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.2); }
   }
 
   .tray {
@@ -172,7 +278,7 @@
 
   .piece { display: grid; gap: 3px; pointer-events: none; transition: opacity 0.15s ease; }
   .piece.unplayable { opacity: 0.32; }
-  .piece-cell { width: 15px; height: 15px; border-radius: 4px; }
+  .piece-cell { width: 14px; height: 14px; border-radius: 4px; }
   .piece-cell.active { box-shadow: inset 0 2px 2px rgba(255,255,255,0.45), inset 0 -2px 3px rgba(0,0,0,0.35); }
 
   .drag-proxy {
@@ -306,10 +412,14 @@
     </div>
   </div>
 
-  <div class="status-bar" id="statusBar">블록을 드래그해 8×8 보드에 배치하세요!</div>
+  <div class="status-bar">
+    <span id="statusBar">무작위 블록을 정리해 올 클리어를 노려보세요!</span>
+    <span class="combo-pill" id="comboPill">2 COMBO</span>
+  </div>
 
-  <div class="board-wrap">
+  <div class="board-wrap" id="boardWrap">
     <div class="board" id="board"></div>
+    <div class="fx-layer" id="fxLayer"></div>
   </div>
 
   <div class="tray" id="tray">
@@ -348,14 +458,35 @@
 const FIREBASE_DB_URL = "https://realtime-database-46757-default-rtdb.firebaseio.com";
 const GRID_SIZE = 8;
 const COLORS = ["#ef4444","#f97316","#eab308","#22c55e","#06b6d4","#3b82f6","#a855f7","#ec4899"];
+
+// 기존 23종 + 긴장감과 전략성을 높이는 신규 블록 9종 (총 32종)
 const SHAPES = [
-  [[1]], [[1,1]], [[1],[1]], [[1,1,1]], [[1],[1],[1]], [[1,1,1,1]], [[1],[1],[1],[1]],
-  [[1,1],[1,1]], [[1,1,1],[1,1,1],[1,1,1]],
+  // 1~5칸 직선 막대
+  [[1]],
+  [[1,1]], [[1],[1]],
+  [[1,1,1]], [[1],[1],[1]],
+  [[1,1,1,1]], [[1],[1],[1],[1]],
+  [[1,1,1,1,1]], [[1],[1],[1],[1],[1]], // 신규 5칸 막대
+
+  // 정사각형 & 직사각형
+  [[1,1],[1,1]],
+  [[1,1,1],[1,1,1],[1,1,1]],
+  [[1,1,1],[1,1,1]], [[1,1],[1,1],[1,1]], // 신규 2x3 / 3x2 직사각형
+
+  // 작은 기억자 & 큰 기억자
   [[1,0],[1,1]], [[0,1],[1,1]], [[1,1],[1,0]], [[1,1],[0,1]],
   [[1,0,0],[1,0,0],[1,1,1]], [[0,0,1],[0,0,1],[1,1,1]],
   [[1,1,1],[1,0,0],[1,0,0]], [[1,1,1],[0,0,1],[0,0,1]],
+
+  // T자형 & Z/S자형
   [[1,1,1],[0,1,0]], [[0,1,0],[1,1,1]], [[1,0],[1,1],[1,0]], [[0,1],[1,1],[0,1]],
-  [[1,1,0],[0,1,1]], [[0,1,1],[1,1,0]]
+  [[1,1,0],[0,1,1]], [[0,1,1],[1,1,0]],
+
+  // 신규 특수 블록: 계단형, 십자(+), 대각선 2칸/3칸
+  [[1,0,0],[1,1,0],[0,1,1]],
+  [[0,1,0],[1,1,1],[0,1,0]],
+  [[1,0],[0,1]], [[0,1],[1,0]],
+  [[1,0,0],[0,1,0],[0,0,1]]
 ];
 
 const SafeStorage = {
@@ -379,17 +510,13 @@ function getPlayerId() {
   return pid;
 }
 
-// 첨부된 피아노 발라드 오디오 기반 BGM + 청축 키보드 효과음 엔진
 const Sound = {
   ctx: null,
   bgmOn: true,
   sfxOn: true,
   bgmTimer: null,
   step: 0,
-  // 오디오 선율 & 화음 데이터: [오른손 노트 배열(Hz), 왼손 베이스(Hz), 지속시간(초)]
-  // C - G/B - Am - F - C - G - Am - F - G 서정적 피아노 진행 및 고음 변주
   pianoSeq: [
-    // [Part 1] 웅장하고 차분한 도입부 화음 (0:00 ~ 0:11)
     [[261.63, 329.63], 130.81, 1.9], [null, null, 0], [null, null, 0], [null, null, 0],
     [[246.94, 392.00], 123.47, 1.9], [null, null, 0], [null, null, 0], [null, null, 0],
     [[220.00, 329.63], 110.00, 1.9], [null, null, 0], [null, null, 0], [null, null, 0],
@@ -399,7 +526,6 @@ const Sound = {
     [[220.00, 329.63], 110.00, 1.9], [null, null, 0], [null, null, 0], [null, null, 0],
     [[196.00, 293.66], 98.00,  1.9], [null, null, 0], [null, null, 0], [null, null, 0],
 
-    // [Part 2] 서정적인 중음부 피아노 선율 (0:12 ~ 0:23)
     [[329.63, 392.00], 130.81, 1.1], [null, null, 0], [[392.00], 196.00, 0.9], [null, null, 0],
     [[392.00, 493.88], 123.47, 1.1], [null, null, 0], [[440.00], 196.00, 0.9], [null, null, 0],
     [[329.63, 440.00], 110.00, 1.1], [null, null, 0], [[392.00], 164.81, 0.9], [null, null, 0],
@@ -408,7 +534,6 @@ const Sound = {
     [[293.66, 392.00], 98.00,  1.4], [null, null, 0], [[246.94], 146.83, 0.9], [null, null, 0],
     [[261.63, 329.63], 110.00, 1.8], [null, null, 0], [null, null, 0], [null, null, 0],
 
-    // [Part 3] 맑고 유려한 고음역 아르페지오 변주 (0:24 ~ 0:38)
     [[523.25], 130.81, 0.8], [[587.33], 196.00, 0.8], [[659.25], 261.63, 0.9], [[587.33], null, 0.8],
     [[659.25], 123.47, 0.8], [[698.46], 196.00, 0.8], [[783.99], 246.94, 1.0], [[659.25], null, 0.8],
     [[698.46], 110.00, 0.8], [[659.25], 164.81, 0.8], [[587.33], 220.00, 0.8], [[523.25], null, 0.8],
@@ -425,11 +550,9 @@ const Sound = {
       this.ctx.resume();
     }
   },
-  // 그랜드 피아노의 따뜻한 해머 타격감과 길고 부드러운 여운 합성
   playGrandPianoNote(freq, dur, peakVol, isBass = false) {
     if (!this.ctx || this.ctx.state !== "running" || document.hidden || !freq) return;
     const now = this.ctx.currentTime;
-
     const osc1 = this.ctx.createOscillator();
     const osc2 = this.ctx.createOscillator();
     const filter = this.ctx.createBiquadFilter();
@@ -437,21 +560,15 @@ const Sound = {
 
     osc1.type = "triangle";
     osc1.frequency.setValueAtTime(freq, now);
-
-    // 2배음 사인파를 살짝 섞어 맑은 피아노 울림 구현
     osc2.type = "sine";
     osc2.frequency.setValueAtTime(freq * 2, now);
     const overtoneGain = this.ctx.createGain();
     overtoneGain.gain.setValueAtTime(isBass ? 0.14 : 0.25, now);
 
-    // 타격 직후 밝았다가 서서히 포근해지는 로우패스 필터 엔벨로프
     filter.type = "lowpass";
-    const startCut = isBass ? 620 : 1850;
-    const endCut = isBass ? 280 : 680;
-    filter.frequency.setValueAtTime(startCut, now);
-    filter.frequency.exponentialRampToValueAtTime(endCut, now + Math.min(dur, 1.6));
+    filter.frequency.setValueAtTime(isBass ? 620 : 1850, now);
+    filter.frequency.exponentialRampToValueAtTime(isBass ? 280 : 680, now + Math.min(dur, 1.6));
 
-    // 자연스러운 피아노 어택 & 릴리즈
     gain.gain.setValueAtTime(0.0001, now);
     gain.gain.linearRampToValueAtTime(peakVol, now + 0.025);
     gain.gain.exponentialRampToValueAtTime(0.0006, now + dur);
@@ -475,7 +592,6 @@ const Sound = {
     const [rightNotes, bassFreq, dur] = this.pianoSeq[this.step++ % this.pianoSeq.length];
     if (Array.isArray(rightNotes)) {
       rightNotes.forEach((f, idx) => {
-        // 화음일 때 미세한 아르페지오 시차(15ms)로 실제 사람 손 연주처럼 표현
         setTimeout(() => {
           this.playGrandPianoNote(f, dur, idx === 0 ? 0.11 : 0.085, false);
         }, idx * 15);
@@ -508,7 +624,6 @@ const Sound = {
     this.init();
     this.startBgm();
   },
-  // 기계식 청축 키보드 '딸칵' 맑은 타건음
   playBlueSwitchClick() {
     if (!this.sfxOn || document.hidden) return;
     this.init();
@@ -574,10 +689,18 @@ const Sound = {
   pick() { this.playTone(580, "sine", 0.06, 0.22); },
   place() { this.playBlueSwitchClick(); },
   clear(c) {
-    const b = 523.25 + (c - 1) * 65;
+    const b = 523.25 + (c - 1) * 55;
     this.playTone(b, "triangle", 0.18, 0.28, 0);
-    this.playTone(b * 1.25, "triangle", 0.20, 0.28, 0.07);
-    this.playTone(b * 1.5, "sine", 0.26, 0.30, 0.14);
+    this.playTone(b * 1.25, "triangle", 0.20, 0.28, 0.06);
+    this.playTone(b * 1.5, "sine", 0.26, 0.32, 0.12);
+    if (c >= 3) this.playTone(b * 2, "sine", 0.3, 0.26, 0.18);
+  },
+  allClear() {
+    // 올클리어 전용 4화음 팡파르
+    this.playTone(523.25, "triangle", 0.22, 0.32, 0);
+    this.playTone(659.25, "triangle", 0.22, 0.32, 0.08);
+    this.playTone(783.99, "triangle", 0.25, 0.34, 0.16);
+    this.playTone(1046.50, "sine", 0.45, 0.38, 0.24);
   },
   gameover() {
     this.playTone(349.23, "triangle", 0.25, 0.24, 0);
@@ -587,11 +710,8 @@ const Sound = {
 };
 
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) {
-    Sound.suspendForBackground();
-  } else {
-    Sound.resumeFromBackground();
-  }
+  if (document.hidden) Sound.suspendForBackground();
+  else Sound.resumeFromBackground();
 });
 window.addEventListener("pagehide", () => Sound.suspendForBackground());
 window.addEventListener("blur", () => Sound.suspendForBackground());
@@ -644,15 +764,19 @@ let trayPieces = [null, null, null];
 let score = 0;
 let myBest = parseInt(SafeStorage.get("bb8_my_best", "0"), 10) || 0;
 let combo = 0;
+let turnsSinceLastClear = 0; // 3턴 이내 줄 클리어 시 콤보 유지
 let dragState = null;
 
+const boardWrapEl = document.getElementById("boardWrap");
 const boardEl = document.getElementById("board");
+const fxLayerEl = document.getElementById("fxLayer");
 const traySlots = document.querySelectorAll(".slot");
 const currentScoreEl = document.getElementById("currentScore");
 const myBestScoreEl = document.getElementById("myBestScore");
 const worldBestScoreEl = document.getElementById("worldBestScore");
 const worldBestNameEl = document.getElementById("worldBestName");
 const statusBarEl = document.getElementById("statusBar");
+const comboPillEl = document.getElementById("comboPill");
 
 function buildBoardUI() {
   boardEl.innerHTML = "";
@@ -663,6 +787,97 @@ function buildBoardUI() {
       boardEl.appendChild(cell);
     }
   }
+}
+
+// 새 게임 시작 시 14~20칸의 무작위 블록을 흩뿌려 배치 (시작부터 줄이 꽉 차지 않도록 보정)
+function seedInitialBoard() {
+  grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
+  const targetCount = 14 + Math.floor(Math.random() * 7); // 14 ~ 20칸
+  let placed = 0;
+  let attempts = 0;
+
+  while (placed < targetCount && attempts < 200) {
+    attempts++;
+    const r = Math.floor(Math.random() * GRID_SIZE);
+    const c = Math.floor(Math.random() * GRID_SIZE);
+    if (grid[r][c] !== null) continue;
+
+    // 해당 가로줄이나 세로줄에 이미 5칸 이상 차 있으면 건너뛰어 시작부터 자동 클리어 방지
+    const rowCount = grid[r].filter(v => v !== null).length;
+    let colCount = 0;
+    for (let i = 0; i < GRID_SIZE; i++) if (grid[i][c] !== null) colCount++;
+    if (rowCount >= 5 || colCount >= 5) continue;
+
+    grid[r][c] = COLORS[Math.floor(Math.random() * COLORS.length)];
+    placed++;
+  }
+}
+
+function isBoardCompletelyEmpty() {
+  for (let r = 0; r < GRID_SIZE; r++) {
+    for (let c = 0; c < GRID_SIZE; c++) {
+      if (grid[r][c] !== null) return false;
+    }
+  }
+  return true;
+}
+
+function updateComboBadge() {
+  if (combo >= 2) {
+    comboPillEl.textContent = `🔥 ${combo} COMBO`;
+    comboPillEl.classList.remove("active");
+    void comboPillEl.offsetWidth;
+    comboPillEl.classList.add("active");
+  } else {
+    comboPillEl.classList.remove("active");
+  }
+}
+
+// 타격감 연출: 플로팅 점수 + 파편 스파크 + 화면 흔들림
+function triggerClearEffects(mainText, subText, isAllClear, clearedCoords) {
+  // 1. 플로팅 텍스트
+  const ft = document.createElement("div");
+  ft.className = "float-text" + (isAllClear ? " all-clear" : "");
+  ft.innerHTML = `<span class="ft-main">${mainText}</span>` + (subText ? `<span class="ft-sub">${subText}</span>` : "");
+  fxLayerEl.appendChild(ft);
+  setTimeout(() => ft.remove(), 1000);
+
+  // 2. 화면 흔들림 & 진동
+  if (isAllClear || combo >= 2 || clearedCoords.length >= 16) {
+    boardWrapEl.classList.remove("shake");
+    void boardWrapEl.offsetWidth;
+    boardWrapEl.classList.add("shake");
+    if (navigator.vibrate) {
+      navigator.vibrate(isAllClear ? [40, 30, 60] : 25);
+    }
+  }
+
+  if (isAllClear) {
+    boardWrapEl.classList.remove("all-clear-flash");
+    void boardWrapEl.offsetWidth;
+    boardWrapEl.classList.add("all-clear-flash");
+  }
+
+  // 3. 파편 스파크 파티클
+  const rect = boardEl.getBoundingClientRect();
+  const cellW = rect.width / GRID_SIZE;
+  const cellH = rect.height / GRID_SIZE;
+
+  clearedCoords.forEach(([r, c, color]) => {
+    for (let i = 0; i < 2; i++) {
+      const sp = document.createElement("div");
+      sp.className = "spark";
+      sp.style.backgroundColor = color || "#ffcf4d";
+      sp.style.left = `${(c + 0.5) * cellW}px`;
+      sp.style.top = `${(r + 0.5) * cellH}px`;
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 24 + Math.random() * 44;
+      sp.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+      sp.style.setProperty("--dy", `${Math.sin(angle) * dist}px`);
+      fxLayerEl.appendChild(sp);
+      setTimeout(() => sp.remove(), 500);
+    }
+  });
 }
 
 function renderBoard(previewCells = [], previewColor = null, clearRows = [], clearCols = []) {
@@ -722,7 +937,7 @@ function renderTray() {
     const rows = piece.shape.length, cols = piece.shape[0].length;
     const el = document.createElement("div");
     el.className = "piece" + (canPlaceAnywhere(piece.shape) ? "" : " unplayable");
-    el.style.gridTemplateColumns = `repeat(${cols}, 15px)`;
+    el.style.gridTemplateColumns = `repeat(${cols}, 14px)`;
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         const pc = document.createElement("div");
@@ -824,23 +1039,64 @@ function endDrag() {
 function processLineClears() {
   const { clearRows, clearCols } = simulateClears([]);
   const lines = clearRows.length + clearCols.length;
+
   if (lines > 0) {
     combo++;
-    const bonus = lines * 100 * combo + (lines > 1 ? lines * 50 : 0);
-    score += bonus; Sound.clear(combo);
-    statusBarEl.textContent = combo > 1 ? `🔥 ${combo} 콤보! (+${bonus}점)` : `✨ ${lines}줄 클리어! (+${bonus}점)`;
+    turnsSinceLastClear = 0;
+    updateComboBadge();
+
+    const lineBonus = lines * 100 * combo + (lines > 1 ? lines * 60 : 0);
+    score += lineBonus;
+
     const toClear = new Set();
     clearRows.forEach(r => { for (let c = 0; c < GRID_SIZE; c++) toClear.add(`${r},${c}`); });
     clearCols.forEach(c => { for (let r = 0; r < GRID_SIZE; r++) toClear.add(`${r},${c}`); });
+
+    const clearedCoords = [];
     toClear.forEach(k => {
       const [r, c] = k.split(",").map(Number);
+      clearedCoords.push([r, c, grid[r][c]]);
       grid[r][c] = null;
       boardEl.children[r * GRID_SIZE + c]?.classList.add("clearing");
     });
+
+    // 올 클리어(All Clear) 보너스 +1,000점 판정
+    const allCleared = isBoardCompletelyEmpty();
+    if (allCleared) {
+      const allClearBonus = 1000;
+      score += allClearBonus;
+      Sound.allClear();
+      statusBarEl.textContent = `🎊 ALL CLEAR! +${(lineBonus + allClearBonus).toLocaleString()}점 대박!`;
+      triggerClearEffects(
+        `🎊 ALL CLEAR! +1,000`,
+        combo > 1 ? `${combo} COMBO · 총 +${(lineBonus + allClearBonus).toLocaleString()}점!` : `보너스 포함 +${(lineBonus + allClearBonus).toLocaleString()}점!`,
+        true,
+        clearedCoords
+      );
+    } else {
+      Sound.clear(combo);
+      const mainLabel = combo > 1 ? `${combo} COMBO! +${lineBonus.toLocaleString()}` : `${lines}줄 클리어! +${lineBonus.toLocaleString()}`;
+      const subLabel = lines >= 2 ? `동시 ${lines}줄 폭파 보너스!` : (combo > 1 ? `3턴 내 연속 클리어 유지!` : "");
+      statusBarEl.textContent = combo > 1
+        ? `🔥 ${combo} 콤보! (+${lineBonus.toLocaleString()}점)`
+        : `✨ ${lines}줄 클리어! (+${lineBonus.toLocaleString()}점)`;
+      triggerClearEffects(mainLabel, subLabel, false, clearedCoords);
+    }
+
     setTimeout(() => renderBoard(), 280);
   } else {
-    combo = 0;
-    statusBarEl.textContent = "블록을 빈칸에 맞춰 줄을 완성하세요!";
+    // 3턴 이내에 다시 줄을 터뜨리지 못하면 콤보 초기화
+    turnsSinceLastClear++;
+    if (turnsSinceLastClear >= 3) {
+      combo = 0;
+      updateComboBadge();
+      statusBarEl.textContent = "블록을 맞춰 콤보를 시작하세요!";
+    } else if (combo > 0) {
+      const leftTurns = 3 - turnsSinceLastClear;
+      statusBarEl.textContent = `⏳ 콤보 유지 중! (${leftTurns}턴 안에 클리어)`;
+    } else {
+      statusBarEl.textContent = "빈칸을 채워 가로·세로 줄을 터뜨리세요!";
+    }
     renderBoard();
   }
 }
@@ -890,10 +1146,16 @@ async function showGameOverModal() {
 }
 
 function resetGame() {
-  grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
-  trayPieces = [null, null, null]; score = 0; combo = 0;
-  statusBarEl.textContent = "새 게임 시작! 줄을 맞춰 터뜨리세요!";
-  updateScoreUI(); renderBoard(); refillTrayIfEmpty();
+  seedInitialBoard();
+  trayPieces = [null, null, null];
+  score = 0;
+  combo = 0;
+  turnsSinceLastClear = 0;
+  updateComboBadge();
+  statusBarEl.textContent = "무작위 블록을 정리해 올 클리어를 노려보세요!";
+  updateScoreUI();
+  renderBoard();
+  refillTrayIfEmpty();
 }
 
 async function refreshWorldLeaderboard() {
@@ -948,11 +1210,8 @@ document.getElementById("btnBgm").addEventListener("click", e => {
   Sound.init();
   Sound.bgmOn = !Sound.bgmOn;
   e.currentTarget.classList.toggle("off", !Sound.bgmOn);
-  if (Sound.bgmOn) {
-    Sound.startBgm();
-  } else {
-    Sound.stopBgm();
-  }
+  if (Sound.bgmOn) Sound.startBgm();
+  else Sound.stopBgm();
 });
 document.getElementById("btnSfx").addEventListener("click", e => {
   Sound.init(); Sound.sfxOn = !Sound.sfxOn;
@@ -991,8 +1250,7 @@ document.getElementById("btnSubmitScore").addEventListener("click", async () => 
 });
 
 buildBoardUI();
-updateScoreUI();
-refillTrayIfEmpty();
+resetGame();
 refreshWorldLeaderboard();
 </script>
 </body>
