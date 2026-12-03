@@ -25,27 +25,35 @@
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    padding: 10px 12px 14px;
+    padding: 8px 10px 12px;
   }
 
+  /* 좁은 화면에서도 잘리지 않는 2단 상단 헤더 */
   .header {
-    width: min(94vw, 440px);
+    width: min(94vw, 420px);
     display: flex;
-    align-items: center;
-    justify-content: space-between;
+    flex-direction: column;
     gap: 6px;
     flex-shrink: 0;
+  }
+
+  .score-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    width: 100%;
   }
 
   .score-box {
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 12px;
-    padding: 6px 10px;
+    border-radius: 10px;
+    padding: 5px 6px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    min-width: 72px;
+    justify-content: center;
+    min-width: 0;
   }
 
   .score-box.world {
@@ -58,6 +66,7 @@
     font-size: 10px;
     color: #9ba5c4;
     font-weight: 600;
+    white-space: nowrap;
   }
 
   .score-box.world .score-label {
@@ -65,7 +74,7 @@
   }
 
   .score-val {
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 800;
     color: #fff;
     line-height: 1.15;
@@ -78,31 +87,34 @@
   .world-holder {
     font-size: 9px;
     color: #ffe399;
-    max-width: 68px;
+    max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
   .controls {
-    display: flex;
-    gap: 5px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    width: 100%;
   }
 
   .btn-icon {
     background: rgba(255, 255, 255, 0.09);
     border: 1px solid rgba(255, 255, 255, 0.15);
     color: #fff;
-    border-radius: 10px;
-    padding: 6px 8px;
+    border-radius: 9px;
+    padding: 5px 4px;
     font-size: 11px;
     font-weight: 700;
     cursor: pointer;
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
-    gap: 2px;
-    min-width: 42px;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
   }
 
   .btn-icon.off {
@@ -110,15 +122,15 @@
   }
 
   .btn-icon:active {
-    transform: scale(0.94);
+    transform: scale(0.95);
   }
 
   .status-bar {
-    height: 22px;
+    height: 20px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 800;
     color: #6ee7b7;
     text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
@@ -127,11 +139,11 @@
 
   .board-wrap {
     position: relative;
-    width: min(90vw, 50dvh, 410px);
+    width: min(88vw, 45dvh, 390px);
     aspect-ratio: 1 / 1;
     background: #1e253d;
-    border-radius: 16px;
-    padding: 8px;
+    border-radius: 14px;
+    padding: 7px;
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
     flex-shrink: 0;
   }
@@ -147,7 +159,7 @@
 
   .cell {
     background: #131829;
-    border-radius: 6px;
+    border-radius: 5px;
     position: relative;
     transition: transform 0.12s ease, background-color 0.1s ease;
   }
@@ -177,11 +189,11 @@
   }
 
   .tray {
-    width: min(94vw, 440px);
-    height: min(21dvh, 130px);
+    width: min(94vw, 420px);
+    height: min(19dvh, 118px);
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
+    gap: 7px;
     align-items: center;
     justify-items: center;
     flex-shrink: 0;
@@ -192,7 +204,7 @@
     height: 100%;
     background: rgba(255, 255, 255, 0.04);
     border: 1px dashed rgba(255, 255, 255, 0.12);
-    border-radius: 14px;
+    border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -211,8 +223,8 @@
   }
 
   .piece-cell {
-    width: 16px;
-    height: 16px;
+    width: 15px;
+    height: 15px;
     border-radius: 4px;
   }
 
@@ -230,7 +242,7 @@
   }
 
   .drag-proxy .p-cell {
-    border-radius: 6px;
+    border-radius: 5px;
   }
 
   .drag-proxy .p-cell.active {
@@ -254,7 +266,7 @@
   }
 
   .modal {
-    width: min(92vw, 360px);
+    width: min(92vw, 350px);
     background: #1b2238;
     border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 20px;
@@ -271,7 +283,7 @@
   }
 
   .modal h2 {
-    font-size: 22px;
+    font-size: 21px;
     margin-bottom: 6px;
     color: #fff;
   }
@@ -283,7 +295,7 @@
   }
 
   .final-score {
-    font-size: 38px;
+    font-size: 36px;
     font-weight: 900;
     color: #ffcf4d;
     margin: 6px 0 14px;
@@ -297,6 +309,7 @@
 
   .nick-input {
     flex: 1;
+    min-width: 0;
     background: #111626;
     border: 1px solid rgba(255, 255, 255, 0.22);
     border-radius: 10px;
@@ -314,11 +327,12 @@
     background: linear-gradient(135deg, #3b82f6, #2563eb);
     border: none;
     border-radius: 10px;
-    padding: 10px 16px;
+    padding: 10px 14px;
     color: #fff;
     font-size: 14px;
     font-weight: 700;
     cursor: pointer;
+    white-space: nowrap;
   }
 
   .btn-primary:disabled {
@@ -340,7 +354,7 @@
   }
 
   .rank-list {
-    max-height: 270px;
+    max-height: 260px;
     overflow-y: auto;
     margin: 10px 0 14px;
     display: flex;
@@ -407,20 +421,22 @@
 <body>
 
   <div class="header">
-    <div class="score-box world" id="worldBestBox" title="클릭하여 전체 랭킹 보기">
-      <span class="score-label">🏆 전체 1위</span>
-      <span class="score-val" id="worldBestScore">-</span>
-      <span class="world-holder" id="worldBestName">로딩중</span>
-    </div>
+    <div class="score-row">
+      <div class="score-box world" id="worldBestBox" title="클릭하여 전체 랭킹 보기">
+        <span class="score-label">🏆 전체 1위</span>
+        <span class="score-val" id="worldBestScore">-</span>
+        <span class="world-holder" id="worldBestName">로딩중</span>
+      </div>
 
-    <div class="score-box">
-      <span class="score-label">내 최고</span>
-      <span class="score-val" id="myBestScore">0</span>
-    </div>
+      <div class="score-box">
+        <span class="score-label">내 최고</span>
+        <span class="score-val" id="myBestScore">0</span>
+      </div>
 
-    <div class="score-box">
-      <span class="score-label">현재 점수</span>
-      <span class="score-val" id="currentScore">0</span>
+      <div class="score-box">
+        <span class="score-label">현재 점수</span>
+        <span class="score-val" id="currentScore">0</span>
+      </div>
     </div>
 
     <div class="controls">
@@ -471,23 +487,21 @@
   </div>
 
 <script>
-// 사용자 Firebase Realtime Database 주소 연결 완료
 const FIREBASE_DB_URL = "https://realtime-database-46757-default-rtdb.firebaseio.com";
 
 const GRID_SIZE = 8;
 
 const COLORS = [
-  "#ef4444", // 빨강
-  "#f97316", // 주황
-  "#eab308", // 노랑
-  "#22c55e", // 초록
-  "#06b6d4", // 하늘
-  "#3b82f6", // 파랑
-  "#a855f7", // 보라
-  "#ec4899"  // 핑크
+  "#ef4444",
+  "#f97316",
+  "#eab308",
+  "#22c55e",
+  "#06b6d4",
+  "#3b82f6",
+  "#a855f7",
+  "#ec4899"
 ];
 
-// 8x8 밸런스 블록 모양 정의
 const SHAPES = [
   [[1]],
   [[1, 1]],
@@ -514,7 +528,6 @@ const SHAPES = [
   [[0, 1, 1], [1, 1, 0]]
 ];
 
-// 안전 스토리지 (인앱 브라우저/샌드박스 대응)
 const SafeStorage = {
   mem: {},
   get(key, defVal) {
@@ -531,7 +544,6 @@ const SafeStorage = {
   }
 };
 
-// Web Audio API BGM & 효과음 엔진
 const Sound = {
   ctx: null,
   bgmOn: true,
@@ -601,7 +613,6 @@ const Sound = {
   }
 };
 
-// Firebase 실시간 리더보드 매니저
 const Leaderboard = {
   dbUrl: FIREBASE_DB_URL.replace(/\/$/, ""),
   cachedRanks: [],
@@ -650,7 +661,6 @@ const Leaderboard = {
   }
 };
 
-// 게임 상태
 let grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
 let trayPieces = [null, null, null];
 let score = 0;
@@ -760,7 +770,7 @@ function renderTray() {
 
     const pieceEl = document.createElement("div");
     pieceEl.className = "piece" + (playable ? "" : " unplayable");
-    pieceEl.style.gridTemplateColumns = `repeat(${cols}, 16px)`;
+    pieceEl.style.gridTemplateColumns = `repeat(${cols}, 15px)`;
 
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
@@ -1021,7 +1031,6 @@ function escapeHtml(str) {
   }[m]));
 }
 
-// 이벤트 바인딩
 window.addEventListener("pointermove", (e) => {
   if (dragState) updateDragPosition(e.clientX, e.clientY);
 });
@@ -1081,7 +1090,6 @@ document.getElementById("btnSubmitScore").addEventListener("click", async () => 
   }
 });
 
-// 초기화
 buildBoardUI();
 updateScoreUI();
 refillTrayIfEmpty();
