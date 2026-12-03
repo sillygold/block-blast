@@ -481,8 +481,7 @@ const SHAPES = [
   [[1,1,1],[1,0,0],[1,0,0]], [[1,1,1],[0,0,1],[0,0,1]],
   [[1,1,1],[0,1,0]], [[0,1,0],[1,1,1]], [[1,0],[1,1],[1,0]], [[0,1],[1,1],[0,1]],
   [[1,1,0],[0,1,1]], [[0,1,1],[1,1,0]],
-  [[1,0,0],[1,1,0],[0,1,1]],
-  [[0,1,0],[1,1,1],[0,1,0]]
+  [[1,0,0],[1,1,0],[0,1,1]]
 ];
 
 const SafeStorage = {
@@ -506,7 +505,6 @@ function getPlayerId() {
   return pid;
 }
 
-// 한국 시간(KST, UTC+9) 기준 YYYY-MM-DD 날짜 키 반환 (offsetDays = -1이면 어제)
 function getKstDateKey(offsetDays = 0) {
   const now = new Date();
   const kstMs = now.getTime() + (now.getTimezoneOffset() * 60000) + (9 * 3600000) + (offsetDays * 86400000);
@@ -742,12 +740,10 @@ window.addEventListener("focus", () => {
   if (!document.hidden) Sound.resumeFromBackground();
 });
 
-// 일일 순위 & 연속 1위(N일째) 계산 리더보드 매니저
 const Leaderboard = {
   dbUrl: FIREBASE_DB_URL.replace(/\/$/, ""),
   cachedRanks: [],
 
-  // 특정 날짜(YYYY-MM-DD)의 1위 플레이어 ID 조회
   async getDayWinnerPid(dateKey) {
     try {
       const res = await fetch(`${this.dbUrl}/daily_scores/${dateKey}.json`);
@@ -767,7 +763,6 @@ const Leaderboard = {
     }
   },
 
-  // 오늘의 순위 TOP 10 + 오늘 1위의 연속 1위 일수(2일째, 3일째...) 계산
   async fetchTodayRanks() {
     const todayKey = getKstDateKey(0);
     try {
@@ -789,7 +784,6 @@ const Leaderboard = {
         .sort((a, b) => b.score - a.score)
         .slice(0, 10);
 
-      // 오늘 1위가 존재할 경우 어제부터 거슬러 올라가 연속 1위 일수 계산 (최대 30일)
       if (list.length > 0) {
         const currentLeaderPid = list[0].pid;
         let streak = 1;
@@ -1186,7 +1180,6 @@ function processLineClears() {
 }
 
 function updateScoreUI() {
-  // 자정이 지나 날짜가 바뀌었는지 자동 체크
   myBest = getTodayMyBest();
   currentScoreEl.textContent = score.toLocaleString();
   if (score > myBest) {
