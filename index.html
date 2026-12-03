@@ -68,29 +68,10 @@
     white-space: nowrap;
   }
 
-  .score-box.world .score-label {
-    color: #ffd56b;
-  }
-
-  .score-val {
-    font-size: 17px;
-    font-weight: 800;
-    color: #fff;
-    line-height: 1.15;
-  }
-
-  .score-box.world .score-val {
-    color: #ffcf4d;
-  }
-
-  .world-holder {
-    font-size: 9px;
-    color: #ffe399;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+  .score-box.world .score-label { color: #ffd56b; }
+  .score-val { font-size: 17px; font-weight: 800; color: #fff; line-height: 1.15; }
+  .score-box.world .score-val { color: #ffcf4d; }
+  .world-holder { font-size: 9px; color: #ffe399; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   .controls {
     display: grid;
@@ -109,20 +90,14 @@
     font-weight: 700;
     cursor: pointer;
     display: flex;
-    flex-direction: row;
     align-items: center;
     justify-content: center;
     gap: 4px;
     min-width: 0;
   }
 
-  .btn-icon.off {
-    opacity: 0.45;
-  }
-
-  .btn-icon:active {
-    transform: scale(0.95);
-  }
+  .btn-icon.off { opacity: 0.45; }
+  .btn-icon:active { transform: scale(0.95); }
 
   .status-bar {
     height: 20px;
@@ -132,7 +107,6 @@
     font-size: 12px;
     font-weight: 800;
     color: #6ee7b7;
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
     flex-shrink: 0;
   }
 
@@ -143,7 +117,7 @@
     background: #1e253d;
     border-radius: 14px;
     padding: 7px;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
     flex-shrink: 0;
   }
 
@@ -156,30 +130,11 @@
     gap: 4px;
   }
 
-  .cell {
-    background: #131829;
-    border-radius: 5px;
-    position: relative;
-    transition: transform 0.12s ease, background-color 0.1s ease;
-  }
-
-  .cell.filled {
-    box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.45), inset 0 -3px 4px rgba(0, 0, 0, 0.35);
-  }
-
-  .cell.ghost {
-    opacity: 0.52;
-    transform: scale(0.95);
-  }
-
-  .cell.clear-preview {
-    filter: brightness(1.45);
-    box-shadow: 0 0 10px rgba(255, 255, 255, 0.75);
-  }
-
-  .cell.clearing {
-    animation: popClear 0.32s ease forwards;
-  }
+  .cell { background: #131829; border-radius: 5px; transition: transform 0.12s ease; }
+  .cell.filled { box-shadow: inset 0 2px 3px rgba(255,255,255,0.45), inset 0 -3px 4px rgba(0,0,0,0.35); }
+  .cell.ghost { opacity: 0.52; transform: scale(0.95); }
+  .cell.clear-preview { filter: brightness(1.45); box-shadow: 0 0 10px rgba(255,255,255,0.75); }
+  .cell.clearing { animation: popClear 0.32s ease forwards; }
 
   @keyframes popClear {
     0% { transform: scale(1.1); filter: brightness(1.8); }
@@ -207,29 +162,12 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    position: relative;
   }
 
-  .piece {
-    display: grid;
-    gap: 3px;
-    cursor: grab;
-    transition: transform 0.15s ease, opacity 0.15s ease;
-  }
-
-  .piece.unplayable {
-    opacity: 0.32;
-  }
-
-  .piece-cell {
-    width: 15px;
-    height: 15px;
-    border-radius: 4px;
-  }
-
-  .piece-cell.active {
-    box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.45), inset 0 -2px 3px rgba(0, 0, 0, 0.35);
-  }
+  .piece { display: grid; gap: 3px; cursor: grab; transition: opacity 0.15s ease; }
+  .piece.unplayable { opacity: 0.32; }
+  .piece-cell { width: 15px; height: 15px; border-radius: 4px; }
+  .piece-cell.active { box-shadow: inset 0 2px 2px rgba(255,255,255,0.45), inset 0 -2px 3px rgba(0,0,0,0.35); }
 
   .drag-proxy {
     position: fixed;
@@ -240,13 +178,8 @@
     transform: translate(-50%, -135%);
   }
 
-  .drag-proxy .p-cell {
-    border-radius: 5px;
-  }
-
-  .drag-proxy .p-cell.active {
-    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45), inset 0 2px 3px rgba(255, 255, 255, 0.5), inset 0 -3px 4px rgba(0, 0, 0, 0.35);
-  }
+  .drag-proxy .p-cell { border-radius: 5px; }
+  .drag-proxy .p-cell.active { box-shadow: 0 6px 14px rgba(0,0,0,0.45), inset 0 2px 3px rgba(255,255,255,0.5), inset 0 -3px 4px rgba(0,0,0,0.35); }
 
   .modal-backdrop {
     position: fixed;
@@ -260,9 +193,7 @@
     padding: 16px;
   }
 
-  .modal-backdrop.show {
-    display: flex;
-  }
+  .modal-backdrop.show { display: flex; }
 
   .modal {
     width: min(92vw, 350px);
@@ -275,329 +206,4 @@
     touch-action: auto;
   }
 
-  .modal * {
-    touch-action: auto;
-    user-select: text;
-    -webkit-user-select: text;
-  }
-
-  .modal h2 {
-    font-size: 21px;
-    margin-bottom: 6px;
-    color: #fff;
-  }
-
-  .modal-sub {
-    font-size: 13px;
-    color: #9ba5c4;
-    margin-bottom: 10px;
-  }
-
-  .final-score {
-    font-size: 36px;
-    font-weight: 900;
-    color: #ffcf4d;
-    margin: 4px 0 12px;
-  }
-
-  .input-row {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-
-  .nick-input {
-    flex: 1;
-    min-width: 0;
-    background: #111626;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 10px;
-    padding: 10px 12px;
-    color: #fff;
-    font-size: 14px;
-    outline: none;
-  }
-
-  .nick-input:focus {
-    border-color: #60a5fa;
-  }
-
-  .btn-primary {
-    background: linear-gradient(135deg, #3b82f6, #2563eb);
-    border: none;
-    border-radius: 10px;
-    padding: 10px 14px;
-    color: #fff;
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-
-  .btn-primary:disabled {
-    opacity: 0.5;
-    cursor: default;
-  }
-
-  .btn-secondary {
-    width: 100%;
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 10px;
-    padding: 11px;
-    color: #fff;
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-    margin-top: 6px;
-  }
-
-  .btn-link {
-    background: none;
-    border: none;
-    color: #9ba5c4;
-    font-size: 12px;
-    text-decoration: underline;
-    cursor: pointer;
-    margin-bottom: 8px;
-    display: inline-block;
-  }
-
-  .rank-list {
-    max-height: 260px;
-    overflow-y: auto;
-    margin: 10px 0 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    text-align: left;
-  }
-
-  .rank-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: rgba(255, 255, 255, 0.06);
-    padding: 9px 12px;
-    border-radius: 10px;
-    font-size: 13px;
-  }
-
-  .rank-item.top1 {
-    background: rgba(255, 200, 50, 0.16);
-    border: 1px solid rgba(255, 200, 50, 0.4);
-  }
-
-  .rank-left {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .rank-num {
-    font-weight: 800;
-    width: 22px;
-    color: #9ba5c4;
-  }
-
-  .rank-item.top1 .rank-num {
-    color: #ffcf4d;
-  }
-
-  .rank-name {
-    font-weight: 700;
-    color: #fff;
-  }
-
-  .rank-score {
-    font-weight: 800;
-    color: #6ee7b7;
-  }
-
-  .db-badge {
-    font-size: 11px;
-    color: #6ee7b7;
-    margin-bottom: 8px;
-  }
-
-  .submit-msg {
-    font-size: 13px;
-    font-weight: 700;
-    color: #6ee7b7;
-    min-height: 20px;
-    margin-bottom: 6px;
-  }
-</style>
-</head>
-<body>
-
-  <div class="header">
-    <div class="score-row">
-      <div class="score-box world" id="worldBestBox" title="클릭하여 전체 랭킹 보기">
-        <span class="score-label">🏆 전체 1위</span>
-        <span class="score-val" id="worldBestScore">-</span>
-        <span class="world-holder" id="worldBestName">로딩중</span>
-      </div>
-
-      <div class="score-box">
-        <span class="score-label">내 최고</span>
-        <span class="score-val" id="myBestScore">0</span>
-      </div>
-
-      <div class="score-box">
-        <span class="score-label">현재 점수</span>
-        <span class="score-val" id="currentScore">0</span>
-      </div>
-    </div>
-
-    <div class="controls">
-      <button class="btn-icon" id="btnRank"><span>🏆</span><span>순위</span></button>
-      <button class="btn-icon" id="btnBgm"><span>🎵</span><span>BGM</span></button>
-      <button class="btn-icon" id="btnSfx"><span>🔊</span><span>SFX</span></button>
-      <button class="btn-icon" id="btnReset"><span>🔄</span><span>리셋</span></button>
-    </div>
-  </div>
-
-  <div class="status-bar" id="statusBar">블록을 드래그해 8×8 보드에 배치하세요!</div>
-
-  <div class="board-wrap">
-    <div class="board" id="board"></div>
-  </div>
-
-  <div class="tray" id="tray">
-    <div class="slot" data-slot="0"></div>
-    <div class="slot" data-slot="1"></div>
-    <div class="slot" data-slot="2"></div>
-  </div>
-
-  <!-- 게임 오버 & 자동/수동 랭킹 등록 모달 -->
-  <div class="modal-backdrop" id="gameOverModal">
-    <div class="modal">
-      <h2>게임 오버!</h2>
-      <div class="modal-sub">더 이상 놓을 수 있는 블록이 없습니다</div>
-      <div class="final-score" id="finalScoreText">0</div>
-
-      <div class="input-row" id="nickInputRow">
-        <input type="text" id="nicknameInput" class="nick-input" maxlength="10" placeholder="닉네임 입력 (최초 1회)">
-        <button class="btn-primary" id="btnSubmitScore">기록 등록</button>
-      </div>
-
-      <div class="submit-msg" id="submitMsg"></div>
-      <button class="btn-link" id="btnChangeNick" style="display:none;">닉네임 변경하기</button>
-
-      <button class="btn-secondary" id="btnPlayAgain">다시 시작하기</button>
-    </div>
-  </div>
-
-  <!-- 실시간 랭킹 모달 -->
-  <div class="modal-backdrop" id="rankModal">
-    <div class="modal">
-      <h2>🏆 실시간 TOP 10</h2>
-      <div class="db-badge" id="dbStatusBadge">개인 최고 기록 자동 갱신 모드</div>
-      <div class="rank-list" id="rankList"></div>
-      <button class="btn-secondary" id="btnCloseRank">닫기</button>
-    </div>
-  </div>
-
-<script>
-const FIREBASE_DB_URL = "https://realtime-database-46757-default-rtdb.firebaseio.com";
-
-const GRID_SIZE = 8;
-
-const COLORS = [
-  "#ef4444",
-  "#f97316",
-  "#eab308",
-  "#22c55e",
-  "#06b6d4",
-  "#3b82f6",
-  "#a855f7",
-  "#ec4899"
-];
-
-const SHAPES = [
-  [[1]],
-  [[1, 1]],
-  [[1], [1]],
-  [[1, 1, 1]],
-  [[1], [1], [1]],
-  [[1, 1, 1, 1]],
-  [[1], [1], [1], [1]],
-  [[1, 1], [1, 1]],
-  [[1, 1, 1], [1, 1, 1], [1, 1, 1]],
-  [[1, 0], [1, 1]],
-  [[0, 1], [1, 1]],
-  [[1, 1], [1, 0]],
-  [[1, 1], [0, 1]],
-  [[1, 0, 0], [1, 0, 0], [1, 1, 1]],
-  [[0, 0, 1], [0, 0, 1], [1, 1, 1]],
-  [[1, 1, 1], [1, 0, 0], [1, 0, 0]],
-  [[1, 1, 1], [0, 0, 1], [0, 0, 1]],
-  [[1, 1, 1], [0, 1, 0]],
-  [[0, 1, 0], [1, 1, 1]],
-  [[1, 0], [1, 1], [1, 0]],
-  [[0, 1], [1, 1], [0, 1]],
-  [[1, 1, 0], [0, 1, 1]],
-  [[0, 1, 1], [1, 1, 0]]
-];
-
-const SafeStorage = {
-  mem: {},
-  get(key, defVal) {
-    try {
-      const v = localStorage.getItem(key);
-      return v !== null ? v : (this.mem[key] ?? defVal);
-    } catch {
-      return this.mem[key] ?? defVal;
-    }
-  },
-  set(key, val) {
-    this.mem[key] = String(val);
-    try { localStorage.setItem(key, String(val)); } catch {}
-  }
-};
-
-// 기기별 고유 플레이어 ID 생성 및 유지 (한 번 등록 후 자동 갱신용)
-function getPlayerId() {
-  let pid = SafeStorage.get("bb8_player_id", "");
-  if (!pid) {
-    pid = "p_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
-    SafeStorage.set("bb8_player_id", pid);
-  }
-  return pid;
-}
-
-const Sound = {
-  ctx: null,
-  bgmOn: true,
-  sfxOn: true,
-  bgmTimer: null,
-  step: 0,
-  notes: [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 349.23, 440.00, 587.33, 440.00, 349.23],
-
-  init() {
-    if (!this.ctx) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (AudioCtx) this.ctx = new AudioCtx();
-    }
-    if (this.ctx && this.ctx.state === "suspended") {
-      this.ctx.resume();
-    }
-  },
-
-  startBgm() {
-    if (this.bgmTimer || !this.bgmOn) return;
-    this.bgmTimer = setInterval(() => {
-      if (!this.bgmOn || !this.ctx || this.ctx.state !== "running") return;
-      const freq = this.notes[this.step % this.notes.length];
-      this.step++;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.03, this.ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.0008, this.ctx.currentTime + 0.35);
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-      osc.start();
-      osc.stop(this.ctx
+  .modal * { touch-action: auto; user-select:
