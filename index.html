@@ -206,4 +206,592 @@
     touch-action: auto;
   }
 
-  .modal * { touch-action: auto; user-select:
+  .modal * { touch-action: auto; user-select: text; -webkit-user-select: text; }
+  .modal h2 { font-size: 21px; margin-bottom: 6px; color: #fff; }
+  .modal-sub { font-size: 13px; color: #9ba5c4; margin-bottom: 10px; }
+  .final-score { font-size: 36px; font-weight: 900; color: #ffcf4d; margin: 4px 0 12px; }
+  .input-row { display: flex; gap: 8px; margin-bottom: 10px; }
+
+  .nick-input {
+    flex: 1;
+    min-width: 0;
+    background: #111626;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: #fff;
+    font-size: 14px;
+    outline: none;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .btn-primary:disabled { opacity: 0.5; }
+
+  .btn-secondary {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 10px;
+    padding: 11px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+
+  .btn-link {
+    background: none;
+    border: none;
+    color: #9ba5c4;
+    font-size: 12px;
+    text-decoration: underline;
+    cursor: pointer;
+    margin-bottom: 8px;
+  }
+
+  .rank-list { max-height: 260px; overflow-y: auto; margin: 10px 0 14px; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+  .rank-item { display: flex; align-items: center; justify-content: space-between; background: rgba(255, 255, 255, 0.06); padding: 9px 12px; border-radius: 10px; font-size: 13px; }
+  .rank-item.top1 { background: rgba(255, 200, 50, 0.16); border: 1px solid rgba(255, 200, 50, 0.4); }
+  .rank-left { display: flex; align-items: center; gap: 8px; }
+  .rank-num { font-weight: 800; width: 22px; color: #9ba5c4; }
+  .rank-item.top1 .rank-num { color: #ffcf4d; }
+  .rank-name { font-weight: 700; color: #fff; }
+  .rank-score { font-weight: 800; color: #6ee7b7; }
+  .db-badge { font-size: 11px; color: #6ee7b7; margin-bottom: 8px; }
+  .submit-msg { font-size: 13px; font-weight: 700; color: #6ee7b7; min-height: 20px; margin-bottom: 6px; }
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="score-row">
+      <div class="score-box world" id="worldBestBox">
+        <span class="score-label">🏆 전체 1위</span>
+        <span class="score-val" id="worldBestScore">-</span>
+        <span class="world-holder" id="worldBestName">로딩중</span>
+      </div>
+      <div class="score-box">
+        <span class="score-label">내 최고</span>
+        <span class="score-val" id="myBestScore">0</span>
+      </div>
+      <div class="score-box">
+        <span class="score-label">현재 점수</span>
+        <span class="score-val" id="currentScore">0</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn-icon" id="btnRank"><span>🏆</span><span>순위</span></button>
+      <button class="btn-icon" id="btnBgm"><span>🎵</span><span>BGM</span></button>
+      <button class="btn-icon" id="btnSfx"><span>🔊</span><span>SFX</span></button>
+      <button class="btn-icon" id="btnReset"><span>🔄</span><span>리셋</span></button>
+    </div>
+  </div>
+
+  <div class="status-bar" id="statusBar">블록을 드래그해 8×8 보드에 배치하세요!</div>
+
+  <div class="board-wrap">
+    <div class="board" id="board"></div>
+  </div>
+
+  <div class="tray" id="tray">
+    <div class="slot" data-slot="0"></div>
+    <div class="slot" data-slot="1"></div>
+    <div class="slot" data-slot="2"></div>
+  </div>
+
+  <div class="modal-backdrop" id="gameOverModal">
+    <div class="modal">
+      <h2>게임 오버!</h2>
+      <div class="modal-sub">더 이상 놓을 수 있는 블록이 없습니다</div>
+      <div class="final-score" id="finalScoreText">0</div>
+
+      <div class="input-row" id="nickInputRow">
+        <input type="text" id="nicknameInput" class="nick-input" maxlength="10" placeholder="닉네임 입력 (최초 1회)">
+        <button class="btn-primary" id="btnSubmitScore">기록 등록</button>
+      </div>
+
+      <div class="submit-msg" id="submitMsg"></div>
+      <button class="btn-link" id="btnChangeNick" style="display:none;">닉네임 변경하기</button>
+      <button class="btn-secondary" id="btnPlayAgain">다시 시작하기</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="rankModal">
+    <div class="modal">
+      <h2>🏆 실시간 TOP 10</h2>
+      <div class="db-badge">개인 최고 기록 자동 갱신 모드</div>
+      <div class="rank-list" id="rankList"></div>
+      <button class="btn-secondary" id="btnCloseRank">닫기</button>
+    </div>
+  </div>
+
+<script>
+const FIREBASE_DB_URL = "https://realtime-database-46757-default-rtdb.firebaseio.com";
+const GRID_SIZE = 8;
+const COLORS = ["#ef4444","#f97316","#eab308","#22c55e","#06b6d4","#3b82f6","#a855f7","#ec4899"];
+const SHAPES = [
+  [[1]], [[1,1]], [[1],[1]], [[1,1,1]], [[1],[1],[1]], [[1,1,1,1]], [[1],[1],[1],[1]],
+  [[1,1],[1,1]], [[1,1,1],[1,1,1],[1,1,1]],
+  [[1,0],[1,1]], [[0,1],[1,1]], [[1,1],[1,0]], [[1,1],[0,1]],
+  [[1,0,0],[1,0,0],[1,1,1]], [[0,0,1],[0,0,1],[1,1,1]],
+  [[1,1,1],[1,0,0],[1,0,0]], [[1,1,1],[0,0,1],[0,0,1]],
+  [[1,1,1],[0,1,0]], [[0,1,0],[1,1,1]], [[1,0],[1,1],[1,0]], [[0,1],[1,1],[0,1]],
+  [[1,1,0],[0,1,1]], [[0,1,1],[1,1,0]]
+];
+
+const SafeStorage = {
+  mem: {},
+  get(k, d) {
+    try { const v = localStorage.getItem(k); return v !== null ? v : (this.mem[k] ?? d); }
+    catch { return this.mem[k] ?? d; }
+  },
+  set(k, v) {
+    this.mem[k] = String(v);
+    try { localStorage.setItem(k, String(v)); } catch {}
+  }
+};
+
+function getPlayerId() {
+  let pid = SafeStorage.get("bb8_player_id", "");
+  if (!pid) {
+    pid = "p_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+    SafeStorage.set("bb8_player_id", pid);
+  }
+  return pid;
+}
+
+const Sound = {
+  ctx: null, bgmOn: true, sfxOn: true, bgmTimer: null, step: 0,
+  notes: [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 349.23, 440.00, 587.33, 440.00, 349.23],
+  init() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    }
+    if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
+  },
+  startBgm() {
+    if (this.bgmTimer || !this.bgmOn) return;
+    this.bgmTimer = setInterval(() => {
+      if (!this.bgmOn || !this.ctx || this.ctx.state !== "running") return;
+      const freq = this.notes[this.step++ % this.notes.length];
+      const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+      osc.type = "sine"; osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.03, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0008, this.ctx.currentTime + 0.35);
+      osc.connect(gain); gain.connect(this.ctx.destination);
+      osc.start(); osc.stop(this.ctx.currentTime + 0.36);
+    }, 420);
+  },
+  playTone(freq, type = "triangle", dur = 0.12, vol = 0.12, delay = 0) {
+    if (!this.sfxOn) return;
+    this.init();
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime + delay;
+    const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+    osc.type = type; osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(vol, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(gain); gain.connect(this.ctx.destination);
+    osc.start(t); osc.stop(t + dur + 0.01);
+  },
+  pick() { this.playTone(440, "sine", 0.07, 0.1); },
+  place() { this.playTone(300, "triangle", 0.1, 0.14); },
+  clear(c) {
+    const b = 523.25 + (c - 1) * 65;
+    this.playTone(b, "triangle", 0.16, 0.15, 0);
+    this.playTone(b * 1.25, "triangle", 0.18, 0.15, 0.07);
+    this.playTone(b * 1.5, "sine", 0.24, 0.16, 0.14);
+  },
+  gameover() {
+    this.playTone(349.23, "sawtooth", 0.2, 0.09, 0);
+    this.playTone(311.13, "sawtooth", 0.2, 0.09, 0.18);
+    this.playTone(261.63, "sawtooth", 0.35, 0.1, 0.36);
+  }
+};
+
+const Leaderboard = {
+  dbUrl: FIREBASE_DB_URL.replace(/\/$/, ""),
+  cachedRanks: [],
+  async fetchTopRanks() {
+    try {
+      const res = await fetch(`${this.dbUrl}/scores.json`);
+      const data = await res.json();
+      if (!data) { this.cachedRanks = []; return []; }
+      const list = Object.values(data).filter(x => x && typeof x.score === "number").sort((a, b) => b.score - a.score).slice(0, 10);
+      this.cachedRanks = list;
+      return list;
+    } catch { return this.cachedRanks; }
+  },
+  async syncPlayerBest(name, newScore, forceName = false) {
+    const cleanName = (name || "").trim().slice(0, 10) || "익명플레이어";
+    const pid = getPlayerId();
+    SafeStorage.set("bb8_nickname", cleanName);
+    try {
+      const checkRes = await fetch(`${this.dbUrl}/scores/${pid}.json`);
+      const existing = await checkRes.json();
+      const prevBest = existing && typeof existing.score === "number" ? existing.score : 0;
+      const finalBest = Math.max(prevBest, newScore, myBest);
+      if (newScore > prevBest || !existing || forceName) {
+        await fetch(`${this.dbUrl}/scores/${pid}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: cleanName, score: finalBest, ts: Date.now() })
+        });
+      }
+      if (finalBest > myBest) {
+        myBest = finalBest;
+        SafeStorage.set("bb8_my_best", myBest);
+        updateScoreUI();
+      }
+      await this.fetchTopRanks();
+      return { ok: true, isNewRecord: newScore > prevBest, best: finalBest };
+    } catch { return { ok: false }; }
+  }
+};
+
+let grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
+let trayPieces = [null, null, null];
+let score = 0;
+let myBest = parseInt(SafeStorage.get("bb8_my_best", "0"), 10) || 0;
+let combo = 0;
+let dragState = null;
+
+const boardEl = document.getElementById("board");
+const traySlots = document.querySelectorAll(".slot");
+const currentScoreEl = document.getElementById("currentScore");
+const myBestScoreEl = document.getElementById("myBestScore");
+const worldBestScoreEl = document.getElementById("worldBestScore");
+const worldBestNameEl = document.getElementById("worldBestName");
+const statusBarEl = document.getElementById("statusBar");
+
+function buildBoardUI() {
+  boardEl.innerHTML = "";
+  for (let r = 0; r < GRID_SIZE; r++) {
+    for (let c = 0; c < GRID_SIZE; c++) {
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      boardEl.appendChild(cell);
+    }
+  }
+}
+
+function renderBoard(previewCells = [], previewColor = null, clearRows = [], clearCols = []) {
+  const previewSet = new Set(previewCells.map(([r, c]) => `${r},${c}`));
+  const rowSet = new Set(clearRows), colSet = new Set(clearCols);
+  const cells = boardEl.children;
+  for (let r = 0; r < GRID_SIZE; r++) {
+    for (let c = 0; c < GRID_SIZE; c++) {
+      const cell = cells[r * GRID_SIZE + c];
+      const key = `${r},${c}`;
+      const filled = grid[r][c];
+      cell.className = "cell";
+      cell.style.backgroundColor = "";
+      if (filled) { cell.classList.add("filled"); cell.style.backgroundColor = filled; }
+      else if (previewSet.has(key) && previewColor) { cell.classList.add("filled", "ghost"); cell.style.backgroundColor = previewColor; }
+      if ((filled || previewSet.has(key)) && (rowSet.has(r) || colSet.has(c))) cell.classList.add("clear-preview");
+    }
+  }
+}
+
+function randomPiece() {
+  return {
+    shape: SHAPES[Math.floor(Math.random() * SHAPES.length)],
+    color: COLORS[Math.floor(Math.random() * COLORS.length)]
+  };
+}
+
+function refillTrayIfEmpty() {
+  if (trayPieces.every(p => p === null)) trayPieces = [randomPiece(), randomPiece(), randomPiece()];
+  renderTray();
+  checkGameOver();
+}
+
+function canPlace(shape, sr, sc) {
+  for (let r = 0; r < shape.length; r++) {
+    for (let c = 0; c < shape[0].length; c++) {
+      if (!shape[r][c]) continue;
+      const nr = sr + r, nc = sc + c;
+      if (nr < 0 || nr >= GRID_SIZE || nc < 0 || nc >= GRID_SIZE || grid[nr][nc] !== null) return false;
+    }
+  }
+  return true;
+}
+
+function canPlaceAnywhere(shape) {
+  for (let r = 0; r < GRID_SIZE; r++)
+    for (let c = 0; c < GRID_SIZE; c++)
+      if (canPlace(shape, r, c)) return true;
+  return false;
+}
+
+function renderTray() {
+  traySlots.forEach((slot, idx) => {
+    slot.innerHTML = "";
+    const piece = trayPieces[idx];
+    if (!piece) return;
+    const rows = piece.shape.length, cols = piece.shape[0].length;
+    const el = document.createElement("div");
+    el.className = "piece" + (canPlaceAnywhere(piece.shape) ? "" : " unplayable");
+    el.style.gridTemplateColumns = `repeat(${cols}, 15px)`;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const pc = document.createElement("div");
+        pc.className = "piece-cell" + (piece.shape[r][c] ? " active" : "");
+        if (piece.shape[r][c]) pc.style.backgroundColor = piece.color;
+        el.appendChild(pc);
+      }
+    }
+    el.addEventListener("pointerdown", e => startDrag(e, idx));
+    slot.appendChild(el);
+  });
+}
+
+function startDrag(e, slotIdx) {
+  const piece = trayPieces[slotIdx];
+  if (!piece) return;
+  e.preventDefault();
+  Sound.init(); Sound.startBgm(); Sound.pick();
+  const boardRect = boardEl.getBoundingClientRect();
+  const cellSize = (boardRect.width - 4 * (GRID_SIZE - 1)) / GRID_SIZE;
+  const proxy = document.createElement("div");
+  proxy.className = "drag-proxy";
+  proxy.style.gridTemplateColumns = `repeat(${piece.shape[0].length}, ${cellSize}px)`;
+  for (let r = 0; r < piece.shape.length; r++) {
+    for (let c = 0; c < piece.shape[0].length; c++) {
+      const pc = document.createElement("div");
+      pc.className = "p-cell" + (piece.shape[r][c] ? " active" : "");
+      pc.style.width = `${cellSize}px`; pc.style.height = `${cellSize}px`;
+      if (piece.shape[r][c]) pc.style.backgroundColor = piece.color;
+      proxy.appendChild(pc);
+    }
+  }
+  document.body.appendChild(proxy);
+  if (traySlots[slotIdx].firstElementChild) traySlots[slotIdx].firstElementChild.style.opacity = "0.2";
+  dragState = { slotIdx, piece, proxy, cellSize, targetR: -1, targetC: -1 };
+  updateDragPosition(e.clientX, e.clientY);
+}
+
+function updateDragPosition(x, y) {
+  if (!dragState) return;
+  const { piece, proxy, cellSize } = dragState;
+  proxy.style.left = `${x}px`; proxy.style.top = `${y}px`;
+  const pr = proxy.getBoundingClientRect(), br = boardEl.getBoundingClientRect(), step = cellSize + 4;
+  const sc = Math.round((pr.left - br.left) / step), sr = Math.round((pr.top - br.top) / step);
+  if (canPlace(piece.shape, sr, sc)) {
+    dragState.targetR = sr; dragState.targetC = sc;
+    const prev = [];
+    for (let r = 0; r < piece.shape.length; r++)
+      for (let c = 0; c < piece.shape[0].length; c++)
+        if (piece.shape[r][c]) prev.push([sr + r, sc + c]);
+    const { clearRows, clearCols } = simulateClears(prev);
+    renderBoard(prev, piece.color, clearRows, clearCols);
+  } else {
+    dragState.targetR = -1; dragState.targetC = -1;
+    renderBoard();
+  }
+}
+
+function simulateClears(extra) {
+  const temp = grid.map(r => [...r]);
+  for (const [r, c] of extra) temp[r][c] = "1";
+  const clearRows = [], clearCols = [];
+  for (let r = 0; r < GRID_SIZE; r++) if (temp[r].every(v => v !== null)) clearRows.push(r);
+  for (let c = 0; c < GRID_SIZE; c++) if (temp.every(r => r[c] !== null)) clearCols.push(c);
+  return { clearRows, clearCols };
+}
+
+function endDrag() {
+  if (!dragState) return;
+  const { slotIdx, piece, proxy, targetR, targetC } = dragState;
+  proxy.remove(); dragState = null;
+  if (targetR !== -1 && canPlace(piece.shape, targetR, targetC)) {
+    let cnt = 0;
+    for (let r = 0; r < piece.shape.length; r++) {
+      for (let c = 0; c < piece.shape[0].length; c++) {
+        if (piece.shape[r][c]) { grid[targetR + r][targetC + c] = piece.color; cnt++; }
+      }
+    }
+    trayPieces[slotIdx] = null;
+    score += cnt * 10;
+    Sound.place();
+    processLineClears();
+    updateScoreUI();
+    refillTrayIfEmpty();
+  } else {
+    renderBoard(); renderTray();
+  }
+}
+
+function processLineClears() {
+  const { clearRows, clearCols } = simulateClears([]);
+  const lines = clearRows.length + clearCols.length;
+  if (lines > 0) {
+    combo++;
+    const bonus = lines * 100 * combo + (lines > 1 ? lines * 50 : 0);
+    score += bonus; Sound.clear(combo);
+    statusBarEl.textContent = combo > 1 ? `🔥 ${combo} 콤보! (+${bonus}점)` : `✨ ${lines}줄 클리어! (+${bonus}점)`;
+    const toClear = new Set();
+    clearRows.forEach(r => { for (let c = 0; c < GRID_SIZE; c++) toClear.add(`${r},${c}`); });
+    clearCols.forEach(c => { for (let r = 0; r < GRID_SIZE; r++) toClear.add(`${r},${c}`); });
+    toClear.forEach(k => {
+      const [r, c] = k.split(",").map(Number);
+      grid[r][c] = null;
+      boardEl.children[r * GRID_SIZE + c]?.classList.add("clearing");
+    });
+    setTimeout(() => renderBoard(), 280);
+  } else {
+    combo = 0;
+    statusBarEl.textContent = "블록을 빈칸에 맞춰 줄을 완성하세요!";
+    renderBoard();
+  }
+}
+
+function updateScoreUI() {
+  currentScoreEl.textContent = score.toLocaleString();
+  if (score > myBest) { myBest = score; SafeStorage.set("bb8_my_best", myBest); }
+  myBestScoreEl.textContent = myBest.toLocaleString();
+}
+
+function checkGameOver() {
+  const rem = trayPieces.filter(p => p !== null);
+  if (rem.length > 0 && !rem.some(p => canPlaceAnywhere(p.shape))) {
+    Sound.gameover();
+    setTimeout(showGameOverModal, 450);
+  }
+}
+
+async function showGameOverModal() {
+  document.getElementById("finalScoreText").textContent = score.toLocaleString() + "점";
+  const savedNick = SafeStorage.get("bb8_nickname", "").trim();
+  const inputRow = document.getElementById("nickInputRow");
+  const msgEl = document.getElementById("submitMsg");
+  const changeBtn = document.getElementById("btnChangeNick");
+  document.getElementById("gameOverModal").classList.add("show");
+
+  if (savedNick) {
+    inputRow.style.display = "none";
+    changeBtn.style.display = "inline-block";
+    msgEl.textContent = `⏳ [${savedNick}]님 기록 확인 중...`;
+    const res = await Leaderboard.syncPlayerBest(savedNick, score, false);
+    if (res.ok) {
+      msgEl.textContent = res.isNewRecord
+        ? `🎉 [${savedNick}]님 신기록 자동 갱신! (${res.best.toLocaleString()}점)`
+        : `✅ [${savedNick}]님 최고 기록 유지 중 (${res.best.toLocaleString()}점)`;
+      await refreshWorldLeaderboard();
+    } else {
+      msgEl.textContent = "⚠️ 서버 연결 확인 필요";
+    }
+  } else {
+    inputRow.style.display = "flex";
+    changeBtn.style.display = "none";
+    document.getElementById("nicknameInput").value = "";
+    document.getElementById("btnSubmitScore").disabled = false;
+    msgEl.textContent = "최초 1회만 입력하면 다음부터 자동 갱신됩니다!";
+  }
+}
+
+function resetGame() {
+  grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
+  trayPieces = [null, null, null]; score = 0; combo = 0;
+  statusBarEl.textContent = "새 게임 시작! 줄을 맞춰 터뜨리세요!";
+  updateScoreUI(); renderBoard(); refillTrayIfEmpty();
+}
+
+async function refreshWorldLeaderboard() {
+  const ranks = await Leaderboard.fetchTopRanks();
+  if (ranks.length > 0) {
+    worldBestScoreEl.textContent = ranks[0].score.toLocaleString();
+    worldBestNameEl.textContent = ranks[0].name;
+  } else {
+    worldBestScoreEl.textContent = "0";
+    worldBestNameEl.textContent = "첫 1위 도전!";
+  }
+}
+
+async function openRankModal() {
+  const modal = document.getElementById("rankModal");
+  const listEl = document.getElementById("rankList");
+  listEl.innerHTML = "<div style='text-align:center;color:#9ba5c4;padding:20px;'>불러오는 중...</div>";
+  modal.classList.add("show");
+  const ranks = await Leaderboard.fetchTopRanks();
+  if (!ranks.length) {
+    listEl.innerHTML = "<div style='text-align:center;color:#9ba5c4;padding:20px;'>아직 등록된 기록이 없습니다.</div>";
+    return;
+  }
+  listEl.innerHTML = ranks.map((item, i) => `
+    <div class="rank-item ${i === 0 ? "top1" : ""}">
+      <div class="rank-left">
+        <span class="rank-num">${i === 0 ? "👑" : i + 1}</span>
+        <span class="rank-name">${String(item.name).replace(/[<>&"']/g, "")}</span>
+      </div>
+      <span class="rank-score">${item.score.toLocaleString()}점</span>
+    </div>
+  `).join("");
+}
+
+window.addEventListener("pointermove", e => { if (dragState) updateDragPosition(e.clientX, e.clientY); });
+window.addEventListener("pointerup", () => { if (dragState) endDrag(); });
+window.addEventListener("pointercancel", () => { if (dragState) endDrag(); });
+
+document.getElementById("btnBgm").addEventListener("click", e => {
+  Sound.init(); Sound.bgmOn = !Sound.bgmOn;
+  e.currentTarget.classList.toggle("off", !Sound.bgmOn);
+  if (Sound.bgmOn) Sound.startBgm();
+});
+document.getElementById("btnSfx").addEventListener("click", e => {
+  Sound.init(); Sound.sfxOn = !Sound.sfxOn;
+  e.currentTarget.classList.toggle("off", !Sound.sfxOn);
+});
+document.getElementById("btnReset").addEventListener("click", () => { Sound.init(); resetGame(); });
+document.getElementById("btnRank").addEventListener("click", openRankModal);
+document.getElementById("worldBestBox").addEventListener("click", openRankModal);
+document.getElementById("btnCloseRank").addEventListener("click", () => document.getElementById("rankModal").classList.remove("show"));
+document.getElementById("btnPlayAgain").addEventListener("click", () => {
+  document.getElementById("gameOverModal").classList.remove("show");
+  resetGame();
+});
+document.getElementById("btnChangeNick").addEventListener("click", () => {
+  document.getElementById("nickInputRow").style.display = "flex";
+  document.getElementById("btnChangeNick").style.display = "none";
+  document.getElementById("nicknameInput").value = SafeStorage.get("bb8_nickname", "");
+  document.getElementById("btnSubmitScore").disabled = false;
+  document.getElementById("submitMsg").textContent = "새 닉네임을 입력하고 등록을 누르세요.";
+});
+document.getElementById("btnSubmitScore").addEventListener("click", async () => {
+  const btn = document.getElementById("btnSubmitScore");
+  const msgEl = document.getElementById("submitMsg");
+  const nick = document.getElementById("nicknameInput").value.trim();
+  if (!nick) { msgEl.textContent = "⚠️ 닉네임을 먼저 입력해 주세요."; return; }
+  btn.disabled = true; msgEl.textContent = "저장 중...";
+  const res = await Leaderboard.syncPlayerBest(nick, score, true);
+  if (res.ok) {
+    document.getElementById("nickInputRow").style.display = "none";
+    document.getElementById("btnChangeNick").style.display = "inline-block";
+    msgEl.textContent = `✅ [${nick}] 등록 완료! 이후부터 자동 갱신됩니다.`;
+    await refreshWorldLeaderboard();
+  } else {
+    btn.disabled = false; msgEl.textContent = "⚠️ 등록 실패";
+  }
+});
+
+buildBoardUI();
+updateScoreUI();
+refillTrayIfEmpty();
+refreshWorldLeaderboard();
+</script>
+</body>
+</html>
