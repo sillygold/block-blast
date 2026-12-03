@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Block Blast 8x8 - 실시간 랭킹</title>
+<title>Block Blast 8x8 - 오늘의 순위</title>
 <style>
   * {
     box-sizing: border-box;
@@ -190,7 +190,6 @@
     100% { transform: scale(0.05); opacity: 0; }
   }
 
-  /* 플로팅 점수 & 콤보 연출 */
   .fx-layer {
     position: absolute;
     inset: 0;
@@ -278,7 +277,7 @@
 
   .piece { display: grid; gap: 3px; pointer-events: none; transition: opacity 0.15s ease; }
   .piece.unplayable { opacity: 0.32; }
-  .piece-cell { width: 14px; height: 14px; border-radius: 4px; }
+  .piece-cell { width: 15px; height: 15px; border-radius: 4px; }
   .piece-cell.active { box-shadow: inset 0 2px 2px rgba(255,255,255,0.45), inset 0 -2px 3px rgba(0,0,0,0.35); }
 
   .drag-proxy {
@@ -308,7 +307,7 @@
   .modal-backdrop.show { display: flex; }
 
   .modal {
-    width: min(92vw, 350px);
+    width: min(92vw, 355px);
     background: #1b2238;
     border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 20px;
@@ -374,13 +373,23 @@
   }
 
   .rank-list { max-height: 260px; overflow-y: auto; margin: 10px 0 14px; display: flex; flex-direction: column; gap: 6px; text-align: left; }
-  .rank-item { display: flex; align-items: center; justify-content: space-between; background: rgba(255, 255, 255, 0.06); padding: 9px 12px; border-radius: 10px; font-size: 13px; }
+  .rank-item { display: flex; align-items: center; justify-content: space-between; background: rgba(255, 255, 255, 0.06); padding: 9px 12px; border-radius: 10px; font-size: 13px; gap: 8px; }
   .rank-item.top1 { background: rgba(255, 200, 50, 0.16); border: 1px solid rgba(255, 200, 50, 0.4); }
-  .rank-left { display: flex; align-items: center; gap: 8px; }
-  .rank-num { font-weight: 800; width: 22px; color: #9ba5c4; }
+  .rank-left { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
+  .rank-num { font-weight: 800; width: 22px; flex-shrink: 0; color: #9ba5c4; }
   .rank-item.top1 .rank-num { color: #ffcf4d; }
-  .rank-name { font-weight: 700; color: #fff; }
-  .rank-score { font-weight: 800; color: #6ee7b7; }
+  .rank-name { font-weight: 700; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .streak-badge {
+    background: linear-gradient(135deg, #f97316, #dc2626);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 999px;
+    flex-shrink: 0;
+    box-shadow: 0 1px 6px rgba(239, 68, 68, 0.45);
+  }
+  .rank-score { font-weight: 800; color: #6ee7b7; flex-shrink: 0; }
   .db-badge { font-size: 11px; color: #6ee7b7; margin-bottom: 8px; }
   .submit-msg { font-size: 13px; font-weight: 700; color: #6ee7b7; min-height: 20px; margin-bottom: 6px; }
 </style>
@@ -390,12 +399,12 @@
   <div class="header">
     <div class="score-row">
       <div class="score-box world" id="worldBestBox">
-        <span class="score-label">🏆 전체 1위</span>
+        <span class="score-label">🏆 오늘 1위</span>
         <span class="score-val" id="worldBestScore">-</span>
         <span class="world-holder" id="worldBestName">로딩중</span>
       </div>
       <div class="score-box">
-        <span class="score-label">내 최고</span>
+        <span class="score-label">오늘 내 최고</span>
         <span class="score-val" id="myBestScore">0</span>
       </div>
       <div class="score-box">
@@ -405,7 +414,7 @@
     </div>
 
     <div class="controls">
-      <button class="btn-icon" id="btnRank"><span>🏆</span><span>순위</span></button>
+      <button class="btn-icon" id="btnRank"><span>🏆</span><span>오늘순위</span></button>
       <button class="btn-icon" id="btnBgm"><span>🎵</span><span>BGM</span></button>
       <button class="btn-icon" id="btnSfx"><span>🔊</span><span>SFX</span></button>
       <button class="btn-icon" id="btnReset"><span>🔄</span><span>리셋</span></button>
@@ -413,7 +422,7 @@
   </div>
 
   <div class="status-bar">
-    <span id="statusBar">무작위 블록을 정리해 올 클리어를 노려보세요!</span>
+    <span id="statusBar">블록을 맞춰 콤보와 올 클리어를 노려보세요!</span>
     <span class="combo-pill" id="comboPill">2 COMBO</span>
   </div>
 
@@ -447,8 +456,8 @@
 
   <div class="modal-backdrop" id="rankModal">
     <div class="modal">
-      <h2>🏆 실시간 TOP 10</h2>
-      <div class="db-badge">개인 최고 기록 자동 갱신 모드</div>
+      <h2>🏆 오늘의 순위 TOP 10</h2>
+      <div class="db-badge" id="todayDateBadge">매일 자정(00:00) 초기화 · 연속 1위 누적</div>
       <div class="rank-list" id="rankList"></div>
       <button class="btn-secondary" id="btnCloseRank">닫기</button>
     </div>
@@ -459,34 +468,21 @@ const FIREBASE_DB_URL = "https://realtime-database-46757-default-rtdb.firebaseio
 const GRID_SIZE = 8;
 const COLORS = ["#ef4444","#f97316","#eab308","#22c55e","#06b6d4","#3b82f6","#a855f7","#ec4899"];
 
-// 기존 23종 + 긴장감과 전략성을 높이는 신규 블록 9종 (총 32종)
 const SHAPES = [
-  // 1~5칸 직선 막대
   [[1]],
   [[1,1]], [[1],[1]],
   [[1,1,1]], [[1],[1],[1]],
   [[1,1,1,1]], [[1],[1],[1],[1]],
-  [[1,1,1,1,1]], [[1],[1],[1],[1],[1]], // 신규 5칸 막대
-
-  // 정사각형 & 직사각형
   [[1,1],[1,1]],
   [[1,1,1],[1,1,1],[1,1,1]],
-  [[1,1,1],[1,1,1]], [[1,1],[1,1],[1,1]], // 신규 2x3 / 3x2 직사각형
-
-  // 작은 기억자 & 큰 기억자
+  [[1,1,1],[1,1,1]], [[1,1],[1,1],[1,1]],
   [[1,0],[1,1]], [[0,1],[1,1]], [[1,1],[1,0]], [[1,1],[0,1]],
   [[1,0,0],[1,0,0],[1,1,1]], [[0,0,1],[0,0,1],[1,1,1]],
   [[1,1,1],[1,0,0],[1,0,0]], [[1,1,1],[0,0,1],[0,0,1]],
-
-  // T자형 & Z/S자형
   [[1,1,1],[0,1,0]], [[0,1,0],[1,1,1]], [[1,0],[1,1],[1,0]], [[0,1],[1,1],[0,1]],
   [[1,1,0],[0,1,1]], [[0,1,1],[1,1,0]],
-
-  // 신규 특수 블록: 계단형, 십자(+), 대각선 2칸/3칸
   [[1,0,0],[1,1,0],[0,1,1]],
-  [[0,1,0],[1,1,1],[0,1,0]],
-  [[1,0],[0,1]], [[0,1],[1,0]],
-  [[1,0,0],[0,1,0],[0,0,1]]
+  [[0,1,0],[1,1,1],[0,1,0]]
 ];
 
 const SafeStorage = {
@@ -508,6 +504,34 @@ function getPlayerId() {
     SafeStorage.set("bb8_player_id", pid);
   }
   return pid;
+}
+
+// 한국 시간(KST, UTC+9) 기준 YYYY-MM-DD 날짜 키 반환 (offsetDays = -1이면 어제)
+function getKstDateKey(offsetDays = 0) {
+  const now = new Date();
+  const kstMs = now.getTime() + (now.getTimezoneOffset() * 60000) + (9 * 3600000) + (offsetDays * 86400000);
+  const d = new Date(kstMs);
+  const y = d.getUTCFullYear();
+  const m = String(d.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(d.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function getTodayMyBest() {
+  const today = getKstDateKey(0);
+  const savedDate = SafeStorage.get("bb8_best_date", "");
+  if (savedDate !== today) {
+    SafeStorage.set("bb8_best_date", today);
+    SafeStorage.set("bb8_my_best_today", "0");
+    return 0;
+  }
+  return parseInt(SafeStorage.get("bb8_my_best_today", "0"), 10) || 0;
+}
+
+function setTodayMyBest(val) {
+  const today = getKstDateKey(0);
+  SafeStorage.set("bb8_best_date", today);
+  SafeStorage.set("bb8_my_best_today", String(val));
 }
 
 const Sound = {
@@ -696,7 +720,6 @@ const Sound = {
     if (c >= 3) this.playTone(b * 2, "sine", 0.3, 0.26, 0.18);
   },
   allClear() {
-    // 올클리어 전용 4화음 팡파르
     this.playTone(523.25, "triangle", 0.22, 0.32, 0);
     this.playTone(659.25, "triangle", 0.22, 0.32, 0.08);
     this.playTone(783.99, "triangle", 0.25, 0.34, 0.16);
@@ -719,52 +742,121 @@ window.addEventListener("focus", () => {
   if (!document.hidden) Sound.resumeFromBackground();
 });
 
+// 일일 순위 & 연속 1위(N일째) 계산 리더보드 매니저
 const Leaderboard = {
   dbUrl: FIREBASE_DB_URL.replace(/\/$/, ""),
   cachedRanks: [],
-  async fetchTopRanks() {
+
+  // 특정 날짜(YYYY-MM-DD)의 1위 플레이어 ID 조회
+  async getDayWinnerPid(dateKey) {
     try {
-      const res = await fetch(`${this.dbUrl}/scores.json`);
+      const res = await fetch(`${this.dbUrl}/daily_scores/${dateKey}.json`);
       const data = await res.json();
-      if (!data) { this.cachedRanks = []; return []; }
-      const list = Object.values(data).filter(x => x && typeof x.score === "number").sort((a, b) => b.score - a.score).slice(0, 10);
+      if (!data) return null;
+      let topPid = null;
+      let topScore = -1;
+      for (const [pid, item] of Object.entries(data)) {
+        if (item && typeof item.score === "number" && item.score > topScore) {
+          topScore = item.score;
+          topPid = pid;
+        }
+      }
+      return topPid;
+    } catch {
+      return null;
+    }
+  },
+
+  // 오늘의 순위 TOP 10 + 오늘 1위의 연속 1위 일수(2일째, 3일째...) 계산
+  async fetchTodayRanks() {
+    const todayKey = getKstDateKey(0);
+    try {
+      const res = await fetch(`${this.dbUrl}/daily_scores/${todayKey}.json`);
+      const data = await res.json();
+      if (!data) {
+        this.cachedRanks = [];
+        return [];
+      }
+
+      const list = Object.entries(data)
+        .filter(([, item]) => item && typeof item.score === "number")
+        .map(([pid, item]) => ({
+          pid,
+          name: item.name || "익명플레이어",
+          score: item.score,
+          streakDays: 1
+        }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 10);
+
+      // 오늘 1위가 존재할 경우 어제부터 거슬러 올라가 연속 1위 일수 계산 (최대 30일)
+      if (list.length > 0) {
+        const currentLeaderPid = list[0].pid;
+        let streak = 1;
+        for (let d = 1; d <= 30; d++) {
+          const pastKey = getKstDateKey(-d);
+          const pastWinnerPid = await this.getDayWinnerPid(pastKey);
+          if (pastWinnerPid && pastWinnerPid === currentLeaderPid) {
+            streak++;
+          } else {
+            break;
+          }
+        }
+        list[0].streakDays = streak;
+      }
+
       this.cachedRanks = list;
       return list;
-    } catch { return this.cachedRanks; }
+    } catch {
+      return this.cachedRanks;
+    }
   },
+
   async syncPlayerBest(name, newScore, forceName = false) {
     const cleanName = (name || "").trim().slice(0, 10) || "익명플레이어";
     const pid = getPlayerId();
+    const todayKey = getKstDateKey(0);
     SafeStorage.set("bb8_nickname", cleanName);
+
     try {
-      const checkRes = await fetch(`${this.dbUrl}/scores/${pid}.json`);
+      const checkRes = await fetch(`${this.dbUrl}/daily_scores/${todayKey}/${pid}.json`);
       const existing = await checkRes.json();
       const prevBest = existing && typeof existing.score === "number" ? existing.score : 0;
-      const finalBest = Math.max(prevBest, newScore, myBest);
+      const localTodayBest = getTodayMyBest();
+      const finalBest = Math.max(prevBest, newScore, localTodayBest);
+
       if (newScore > prevBest || !existing || forceName) {
-        await fetch(`${this.dbUrl}/scores/${pid}.json`, {
+        await fetch(`${this.dbUrl}/daily_scores/${todayKey}/${pid}.json`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: cleanName, score: finalBest, ts: Date.now() })
+          body: JSON.stringify({
+            name: cleanName,
+            score: finalBest,
+            ts: Date.now()
+          })
         });
       }
+
       if (finalBest > myBest) {
         myBest = finalBest;
-        SafeStorage.set("bb8_my_best", myBest);
+        setTodayMyBest(myBest);
         updateScoreUI();
       }
-      await this.fetchTopRanks();
+
+      await this.fetchTodayRanks();
       return { ok: true, isNewRecord: newScore > prevBest, best: finalBest };
-    } catch { return { ok: false }; }
+    } catch {
+      return { ok: false };
+    }
   }
 };
 
 let grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
 let trayPieces = [null, null, null];
 let score = 0;
-let myBest = parseInt(SafeStorage.get("bb8_my_best", "0"), 10) || 0;
+let myBest = getTodayMyBest();
 let combo = 0;
-let turnsSinceLastClear = 0; // 3턴 이내 줄 클리어 시 콤보 유지
+let turnsSinceLastClear = 0;
 let dragState = null;
 
 const boardWrapEl = document.getElementById("boardWrap");
@@ -789,24 +881,22 @@ function buildBoardUI() {
   }
 }
 
-// 새 게임 시작 시 14~20칸의 무작위 블록을 흩뿌려 배치 (시작부터 줄이 꽉 차지 않도록 보정)
 function seedInitialBoard() {
   grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
-  const targetCount = 14 + Math.floor(Math.random() * 7); // 14 ~ 20칸
+  const targetCount = 7 + Math.floor(Math.random() * 4);
   let placed = 0;
   let attempts = 0;
 
-  while (placed < targetCount && attempts < 200) {
+  while (placed < targetCount && attempts < 150) {
     attempts++;
     const r = Math.floor(Math.random() * GRID_SIZE);
     const c = Math.floor(Math.random() * GRID_SIZE);
     if (grid[r][c] !== null) continue;
 
-    // 해당 가로줄이나 세로줄에 이미 5칸 이상 차 있으면 건너뛰어 시작부터 자동 클리어 방지
     const rowCount = grid[r].filter(v => v !== null).length;
     let colCount = 0;
     for (let i = 0; i < GRID_SIZE; i++) if (grid[i][c] !== null) colCount++;
-    if (rowCount >= 5 || colCount >= 5) continue;
+    if (rowCount >= 4 || colCount >= 4) continue;
 
     grid[r][c] = COLORS[Math.floor(Math.random() * COLORS.length)];
     placed++;
@@ -833,16 +923,13 @@ function updateComboBadge() {
   }
 }
 
-// 타격감 연출: 플로팅 점수 + 파편 스파크 + 화면 흔들림
 function triggerClearEffects(mainText, subText, isAllClear, clearedCoords) {
-  // 1. 플로팅 텍스트
   const ft = document.createElement("div");
   ft.className = "float-text" + (isAllClear ? " all-clear" : "");
   ft.innerHTML = `<span class="ft-main">${mainText}</span>` + (subText ? `<span class="ft-sub">${subText}</span>` : "");
   fxLayerEl.appendChild(ft);
   setTimeout(() => ft.remove(), 1000);
 
-  // 2. 화면 흔들림 & 진동
   if (isAllClear || combo >= 2 || clearedCoords.length >= 16) {
     boardWrapEl.classList.remove("shake");
     void boardWrapEl.offsetWidth;
@@ -858,7 +945,6 @@ function triggerClearEffects(mainText, subText, isAllClear, clearedCoords) {
     boardWrapEl.classList.add("all-clear-flash");
   }
 
-  // 3. 파편 스파크 파티클
   const rect = boardEl.getBoundingClientRect();
   const cellW = rect.width / GRID_SIZE;
   const cellH = rect.height / GRID_SIZE;
@@ -937,7 +1023,7 @@ function renderTray() {
     const rows = piece.shape.length, cols = piece.shape[0].length;
     const el = document.createElement("div");
     el.className = "piece" + (canPlaceAnywhere(piece.shape) ? "" : " unplayable");
-    el.style.gridTemplateColumns = `repeat(${cols}, 14px)`;
+    el.style.gridTemplateColumns = `repeat(${cols}, 15px)`;
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         const pc = document.createElement("div");
@@ -1060,7 +1146,6 @@ function processLineClears() {
       boardEl.children[r * GRID_SIZE + c]?.classList.add("clearing");
     });
 
-    // 올 클리어(All Clear) 보너스 +1,000점 판정
     const allCleared = isBoardCompletelyEmpty();
     if (allCleared) {
       const allClearBonus = 1000;
@@ -1085,7 +1170,6 @@ function processLineClears() {
 
     setTimeout(() => renderBoard(), 280);
   } else {
-    // 3턴 이내에 다시 줄을 터뜨리지 못하면 콤보 초기화
     turnsSinceLastClear++;
     if (turnsSinceLastClear >= 3) {
       combo = 0;
@@ -1102,8 +1186,13 @@ function processLineClears() {
 }
 
 function updateScoreUI() {
+  // 자정이 지나 날짜가 바뀌었는지 자동 체크
+  myBest = getTodayMyBest();
   currentScoreEl.textContent = score.toLocaleString();
-  if (score > myBest) { myBest = score; SafeStorage.set("bb8_my_best", myBest); }
+  if (score > myBest) {
+    myBest = score;
+    setTodayMyBest(myBest);
+  }
   myBestScoreEl.textContent = myBest.toLocaleString();
 }
 
@@ -1126,13 +1215,13 @@ async function showGameOverModal() {
   if (savedNick) {
     inputRow.style.display = "none";
     changeBtn.style.display = "inline-block";
-    msgEl.textContent = `⏳ [${savedNick}]님 기록 확인 중...`;
+    msgEl.textContent = `⏳ [${savedNick}]님 오늘 기록 확인 중...`;
     const res = await Leaderboard.syncPlayerBest(savedNick, score, false);
     if (res.ok) {
       msgEl.textContent = res.isNewRecord
-        ? `🎉 [${savedNick}]님 신기록 자동 갱신! (${res.best.toLocaleString()}점)`
-        : `✅ [${savedNick}]님 최고 기록 유지 중 (${res.best.toLocaleString()}점)`;
-      await refreshWorldLeaderboard();
+        ? `🎉 [${savedNick}]님 오늘 신기록 자동 갱신! (${res.best.toLocaleString()}점)`
+        : `✅ [${savedNick}]님 오늘 최고 기록 유지 중 (${res.best.toLocaleString()}점)`;
+      await refreshTodayLeaderboard();
     } else {
       msgEl.textContent = "⚠️ 서버 연결 확인 필요";
     }
@@ -1152,42 +1241,55 @@ function resetGame() {
   combo = 0;
   turnsSinceLastClear = 0;
   updateComboBadge();
-  statusBarEl.textContent = "무작위 블록을 정리해 올 클리어를 노려보세요!";
+  statusBarEl.textContent = "블록을 맞춰 콤보와 올 클리어를 노려보세요!";
   updateScoreUI();
   renderBoard();
   refillTrayIfEmpty();
 }
 
-async function refreshWorldLeaderboard() {
-  const ranks = await Leaderboard.fetchTopRanks();
+async function refreshTodayLeaderboard() {
+  const ranks = await Leaderboard.fetchTodayRanks();
   if (ranks.length > 0) {
-    worldBestScoreEl.textContent = ranks[0].score.toLocaleString();
-    worldBestNameEl.textContent = ranks[0].name;
+    const top1 = ranks[0];
+    worldBestScoreEl.textContent = top1.score.toLocaleString();
+    const streakLabel = top1.streakDays >= 2 ? ` (${top1.streakDays}일째)` : "";
+    worldBestNameEl.textContent = `${top1.name}${streakLabel}`;
   } else {
     worldBestScoreEl.textContent = "0";
-    worldBestNameEl.textContent = "첫 1위 도전!";
+    worldBestNameEl.textContent = "오늘 첫 1위 도전!";
   }
 }
 
 async function openRankModal() {
   const modal = document.getElementById("rankModal");
   const listEl = document.getElementById("rankList");
-  listEl.innerHTML = "<div style='text-align:center;color:#9ba5c4;padding:20px;'>불러오는 중...</div>";
+  const dateBadgeEl = document.getElementById("todayDateBadge");
+  dateBadgeEl.textContent = `${getKstDateKey(0)} 오늘의 순위 · 자정 초기화`;
+  listEl.innerHTML = "<div style='text-align:center;color:#9ba5c4;padding:20px;'>오늘의 순위 불러오는 중...</div>";
   modal.classList.add("show");
-  const ranks = await Leaderboard.fetchTopRanks();
+
+  const ranks = await Leaderboard.fetchTodayRanks();
   if (!ranks.length) {
-    listEl.innerHTML = "<div style='text-align:center;color:#9ba5c4;padding:20px;'>아직 등록된 기록이 없습니다.</div>";
+    listEl.innerHTML = "<div style='text-align:center;color:#9ba5c4;padding:20px;'>오늘 아직 등록된 기록이 없습니다.<br>첫 번째 1위가 되어보세요!</div>";
     return;
   }
-  listEl.innerHTML = ranks.map((item, i) => `
-    <div class="rank-item ${i === 0 ? "top1" : ""}">
-      <div class="rank-left">
-        <span class="rank-num">${i === 0 ? "👑" : i + 1}</span>
-        <span class="rank-name">${String(item.name).replace(/[<>&"']/g, "")}</span>
+
+  listEl.innerHTML = ranks.map((item, i) => {
+    const safeName = String(item.name).replace(/[<>&"']/g, "");
+    const streakHtml = (i === 0 && item.streakDays >= 2)
+      ? `<span class="streak-badge">🔥 ${item.streakDays}일째</span>`
+      : "";
+    return `
+      <div class="rank-item ${i === 0 ? "top1" : ""}">
+        <div class="rank-left">
+          <span class="rank-num">${i === 0 ? "👑" : i + 1}</span>
+          <span class="rank-name">${safeName}</span>
+          ${streakHtml}
+        </div>
+        <span class="rank-score">${item.score.toLocaleString()}점</span>
       </div>
-      <span class="rank-score">${item.score.toLocaleString()}점</span>
-    </div>
-  `).join("");
+    `;
+  }).join("");
 }
 
 window.addEventListener("pointermove", e => {
@@ -1243,7 +1345,7 @@ document.getElementById("btnSubmitScore").addEventListener("click", async () => 
     document.getElementById("nickInputRow").style.display = "none";
     document.getElementById("btnChangeNick").style.display = "inline-block";
     msgEl.textContent = `✅ [${nick}] 등록 완료! 이후부터 자동 갱신됩니다.`;
-    await refreshWorldLeaderboard();
+    await refreshTodayLeaderboard();
   } else {
     btn.disabled = false; msgEl.textContent = "⚠️ 등록 실패";
   }
@@ -1251,7 +1353,7 @@ document.getElementById("btnSubmitScore").addEventListener("click", async () => 
 
 buildBoardUI();
 resetGame();
-refreshWorldLeaderboard();
+refreshTodayLeaderboard();
 </script>
 </body>
 </html>
