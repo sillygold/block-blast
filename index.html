@@ -373,14 +373,13 @@ function getPlayerId() {
   return pid;
 }
 
-// 잔잔한 클래식 피아노 아르페지오 & 백그라운드 자동 정지 사운드 엔진
+// 청축 키보드 타건음 + 볼륨 강화 클래식 BGM 엔진
 const Sound = {
   ctx: null,
   bgmOn: true,
   sfxOn: true,
   bgmTimer: null,
   step: 0,
-  // 파헬벨 캐논 / 바흐 프렐류드풍 잔잔한 아르페지오 진행 (C - G - Am - Em - F - C - F - G)
   notes: [
     130.81, 196.00, 261.63, 329.63, 392.00, 329.63,
     98.00,  146.83, 196.00, 246.94, 293.66, 246.94,
@@ -407,17 +406,16 @@ const Sound = {
     const filter = this.ctx.createBiquadFilter();
     const gain = this.ctx.createGain();
 
-    // 따뜻한 클래식 건반 느낌을 위한 삼각파 + 저역 통과 필터
     osc.type = "triangle";
     osc.frequency.setValueAtTime(freq, now);
 
     filter.type = "lowpass";
-    filter.frequency.setValueAtTime(720, now);
+    filter.frequency.setValueAtTime(1150, now);
 
-    // 부드럽게 울리고 길게 여운이 남는 피아노 감쇠 곡선
+    // BGM 볼륨 상향 적용
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.032, now + 0.06);
-    gain.gain.exponentialRampToValueAtTime(0.0005, now + 1.45);
+    gain.gain.linearRampToValueAtTime(0.11, now + 0.05);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 1.45);
 
     osc.connect(filter);
     filter.connect(gain);
@@ -455,7 +453,61 @@ const Sound = {
     this.init();
     this.startBgm();
   },
-  playTone(freq, type = "triangle", dur = 0.12, vol = 0.12, delay = 0) {
+  // 기계식 청축 키보드 '딸칵' 맑은 타건음 합성
+  playBlueSwitchClick() {
+    if (!this.sfxOn || document.hidden) return;
+    this.init();
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+
+    // 1) '딸' - 클릭 재킷이 꺾이는 고음의 맑은 임펄스
+    const osc1 = this.ctx.createOscillator();
+    const g1 = this.ctx.createGain();
+    osc1.type = "sine";
+    osc1.frequency.setValueAtTime(2800, t);
+    osc1.frequency.exponentialRampToValueAtTime(1350, t + 0.016);
+    g1.gain.setValueAtTime(0.32, t);
+    g1.gain.exponentialRampToValueAtTime(0.001, t + 0.018);
+    osc1.connect(g1);
+    g1.connect(this.ctx.destination);
+    osc1.start(t);
+    osc1.stop(t + 0.02);
+
+    // 2) '칵' - 0.028초 뒤 스위치 하우징 바텀아웃 공명 + 맑은 고역 클릭 노이즈
+    const t2 = t + 0.028;
+    const osc2 = this.ctx.createOscillator();
+    const g2 = this.ctx.createGain();
+    osc2.type = "triangle";
+    osc2.frequency.setValueAtTime(2100, t2);
+    osc2.frequency.exponentialRampToValueAtTime(880, t2 + 0.026);
+    g2.gain.setValueAtTime(0.36, t2);
+    g2.gain.exponentialRampToValueAtTime(0.001, t2 + 0.028);
+    osc2.connect(g2);
+    g2.connect(this.ctx.destination);
+    osc2.start(t2);
+    osc2.stop(t2 + 0.03);
+
+    // 짧은 화이트 노이즈 버스트로 청축 특유의 찰랑이는 질감 추가
+    const bufSize = Math.floor(this.ctx.sampleRate * 0.016);
+    const buffer = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.35));
+    }
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = buffer;
+    const hp = this.ctx.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.setValueAtTime(3600, t2);
+    const gn = this.ctx.createGain();
+    gn.gain.setValueAtTime(0.28, t2);
+    gn.gain.exponentialRampToValueAtTime(0.001, t2 + 0.016);
+    noise.connect(hp);
+    hp.connect(gn);
+    gn.connect(this.ctx.destination);
+    noise.start(t2);
+  },
+  playTone(freq, type = "triangle", dur = 0.12, vol = 0.25, delay = 0) {
     if (!this.sfxOn || document.hidden) return;
     this.init();
     if (!this.ctx) return;
@@ -467,22 +519,21 @@ const Sound = {
     osc.connect(gain); gain.connect(this.ctx.destination);
     osc.start(t); osc.stop(t + dur + 0.01);
   },
-  pick() { this.playTone(440, "sine", 0.07, 0.08); },
-  place() { this.playTone(300, "triangle", 0.1, 0.11); },
+  pick() { this.playTone(580, "sine", 0.06, 0.22); },
+  place() { this.playBlueSwitchClick(); },
   clear(c) {
     const b = 523.25 + (c - 1) * 65;
-    this.playTone(b, "triangle", 0.16, 0.12, 0);
-    this.playTone(b * 1.25, "triangle", 0.18, 0.12, 0.07);
-    this.playTone(b * 1.5, "sine", 0.24, 0.13, 0.14);
+    this.playTone(b, "triangle", 0.18, 0.28, 0);
+    this.playTone(b * 1.25, "triangle", 0.20, 0.28, 0.07);
+    this.playTone(b * 1.5, "sine", 0.26, 0.30, 0.14);
   },
   gameover() {
-    this.playTone(349.23, "triangle", 0.25, 0.09, 0);
-    this.playTone(311.13, "triangle", 0.25, 0.09, 0.2);
-    this.playTone(261.63, "triangle", 0.45, 0.1, 0.4);
+    this.playTone(349.23, "triangle", 0.25, 0.24, 0);
+    this.playTone(311.13, "triangle", 0.25, 0.24, 0.2);
+    this.playTone(261.63, "triangle", 0.45, 0.26, 0.4);
   }
 };
 
-// 홈 화면 이동, 화면 꺼짐, 앱 전환 시 BGM 즉시 중지 / 복귀 시 재개
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
     Sound.suspendForBackground();
