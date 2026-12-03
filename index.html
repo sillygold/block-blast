@@ -373,31 +373,90 @@ function getPlayerId() {
   return pid;
 }
 
+// 잔잔한 클래식 피아노 아르페지오 & 백그라운드 자동 정지 사운드 엔진
 const Sound = {
-  ctx: null, bgmOn: true, sfxOn: true, bgmTimer: null, step: 0,
-  notes: [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 349.23, 440.00, 587.33, 440.00, 349.23],
+  ctx: null,
+  bgmOn: true,
+  sfxOn: true,
+  bgmTimer: null,
+  step: 0,
+  // 파헬벨 캐논 / 바흐 프렐류드풍 잔잔한 아르페지오 진행 (C - G - Am - Em - F - C - F - G)
+  notes: [
+    130.81, 196.00, 261.63, 329.63, 392.00, 329.63,
+    98.00,  146.83, 196.00, 246.94, 293.66, 246.94,
+    110.00, 164.81, 220.00, 261.63, 329.63, 261.63,
+    82.41,  123.47, 164.81, 196.00, 246.94, 196.00,
+    87.31,  130.81, 174.61, 220.00, 261.63, 220.00,
+    130.81, 196.00, 261.63, 329.63, 392.00, 329.63,
+    87.31,  130.81, 174.61, 220.00, 261.63, 220.00,
+    98.00,  146.83, 196.00, 246.94, 293.66, 246.94
+  ],
   init() {
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (AC) this.ctx = new AC();
     }
-    if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
+    if (this.ctx && this.ctx.state === "suspended" && !document.hidden) {
+      this.ctx.resume();
+    }
+  },
+  playClassicNote(freq) {
+    if (!this.ctx || this.ctx.state !== "running" || document.hidden) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const filter = this.ctx.createBiquadFilter();
+    const gain = this.ctx.createGain();
+
+    // 따뜻한 클래식 건반 느낌을 위한 삼각파 + 저역 통과 필터
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(freq, now);
+
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(720, now);
+
+    // 부드럽게 울리고 길게 여운이 남는 피아노 감쇠 곡선
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.032, now + 0.06);
+    gain.gain.exponentialRampToValueAtTime(0.0005, now + 1.45);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.start(now);
+    osc.stop(now + 1.5);
   },
   startBgm() {
-    if (this.bgmTimer || !this.bgmOn) return;
+    if (this.bgmTimer || !this.bgmOn || document.hidden) return;
+    this.init();
+    this.playClassicNote(this.notes[this.step++ % this.notes.length]);
     this.bgmTimer = setInterval(() => {
-      if (!this.bgmOn || !this.ctx || this.ctx.state !== "running") return;
-      const freq = this.notes[this.step++ % this.notes.length];
-      const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
-      osc.type = "sine"; osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.03, this.ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.0008, this.ctx.currentTime + 0.35);
-      osc.connect(gain); gain.connect(this.ctx.destination);
-      osc.start(); osc.stop(this.ctx.currentTime + 0.36);
-    }, 420);
+      if (!this.bgmOn || document.hidden) {
+        this.stopBgm();
+        return;
+      }
+      this.playClassicNote(this.notes[this.step++ % this.notes.length]);
+    }, 680);
+  },
+  stopBgm() {
+    if (this.bgmTimer) {
+      clearInterval(this.bgmTimer);
+      this.bgmTimer = null;
+    }
+  },
+  suspendForBackground() {
+    this.stopBgm();
+    if (this.ctx && this.ctx.state === "running") {
+      this.ctx.suspend().catch(() => {});
+    }
+  },
+  resumeFromBackground() {
+    if (!this.bgmOn) return;
+    this.init();
+    this.startBgm();
   },
   playTone(freq, type = "triangle", dur = 0.12, vol = 0.12, delay = 0) {
-    if (!this.sfxOn) return;
+    if (!this.sfxOn || document.hidden) return;
     this.init();
     if (!this.ctx) return;
     const t = this.ctx.currentTime + delay;
@@ -408,20 +467,34 @@ const Sound = {
     osc.connect(gain); gain.connect(this.ctx.destination);
     osc.start(t); osc.stop(t + dur + 0.01);
   },
-  pick() { this.playTone(440, "sine", 0.07, 0.1); },
-  place() { this.playTone(300, "triangle", 0.1, 0.14); },
+  pick() { this.playTone(440, "sine", 0.07, 0.08); },
+  place() { this.playTone(300, "triangle", 0.1, 0.11); },
   clear(c) {
     const b = 523.25 + (c - 1) * 65;
-    this.playTone(b, "triangle", 0.16, 0.15, 0);
-    this.playTone(b * 1.25, "triangle", 0.18, 0.15, 0.07);
-    this.playTone(b * 1.5, "sine", 0.24, 0.16, 0.14);
+    this.playTone(b, "triangle", 0.16, 0.12, 0);
+    this.playTone(b * 1.25, "triangle", 0.18, 0.12, 0.07);
+    this.playTone(b * 1.5, "sine", 0.24, 0.13, 0.14);
   },
   gameover() {
-    this.playTone(349.23, "sawtooth", 0.2, 0.09, 0);
-    this.playTone(311.13, "sawtooth", 0.2, 0.09, 0.18);
-    this.playTone(261.63, "sawtooth", 0.35, 0.1, 0.36);
+    this.playTone(349.23, "triangle", 0.25, 0.09, 0);
+    this.playTone(311.13, "triangle", 0.25, 0.09, 0.2);
+    this.playTone(261.63, "triangle", 0.45, 0.1, 0.4);
   }
 };
+
+// 홈 화면 이동, 화면 꺼짐, 앱 전환 시 BGM 즉시 중지 / 복귀 시 재개
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    Sound.suspendForBackground();
+  } else {
+    Sound.resumeFromBackground();
+  }
+});
+window.addEventListener("pagehide", () => Sound.suspendForBackground());
+window.addEventListener("blur", () => Sound.suspendForBackground());
+window.addEventListener("focus", () => {
+  if (!document.hidden) Sound.resumeFromBackground();
+});
 
 const Leaderboard = {
   dbUrl: FIREBASE_DB_URL.replace(/\/$/, ""),
@@ -748,9 +821,14 @@ window.addEventListener("pointerup", () => { if (dragState) endDrag(); });
 window.addEventListener("pointercancel", () => { if (dragState) endDrag(); });
 
 document.getElementById("btnBgm").addEventListener("click", e => {
-  Sound.init(); Sound.bgmOn = !Sound.bgmOn;
+  Sound.init();
+  Sound.bgmOn = !Sound.bgmOn;
   e.currentTarget.classList.toggle("off", !Sound.bgmOn);
-  if (Sound.bgmOn) Sound.startBgm();
+  if (Sound.bgmOn) {
+    Sound.startBgm();
+  } else {
+    Sound.stopBgm();
+  }
 });
 document.getElementById("btnSfx").addEventListener("click", e => {
   Sound.init(); Sound.sfxOn = !Sound.sfxOn;
