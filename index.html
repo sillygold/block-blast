@@ -11,10 +11,12 @@
     padding: 0;
     user-select: none;
     -webkit-user-select: none;
+    -webkit-touch-callout: none;
     touch-action: none;
   }
 
-  body {
+  html, body {
+    overscroll-behavior: none;
     background: linear-gradient(180deg, #161b2e 0%, #0d101d 100%);
     color: #ffffff;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -25,7 +27,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    padding: 8px 10px 12px;
+    padding: 8px 10px 18px;
   }
 
   .header {
@@ -112,7 +114,7 @@
 
   .board-wrap {
     position: relative;
-    width: min(88vw, 45dvh, 390px);
+    width: min(88vw, 44dvh, 390px);
     aspect-ratio: 1 / 1;
     background: #1e253d;
     border-radius: 14px;
@@ -162,9 +164,15 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    cursor: grab;
+    touch-action: none;
   }
 
-  .piece { display: grid; gap: 3px; cursor: grab; transition: opacity 0.15s ease; }
+  .slot:active {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .piece { display: grid; gap: 3px; pointer-events: none; transition: opacity 0.15s ease; }
   .piece.unplayable { opacity: 0.32; }
   .piece-cell { width: 15px; height: 15px; border-radius: 4px; }
   .piece-cell.active { box-shadow: inset 0 2px 2px rgba(255,255,255,0.45), inset 0 -2px 3px rgba(0,0,0,0.35); }
@@ -373,7 +381,6 @@ function getPlayerId() {
   return pid;
 }
 
-// 청축 키보드 타건음 + 볼륨 강화 클래식 BGM 엔진
 const Sound = {
   ctx: null,
   bgmOn: true,
@@ -412,7 +419,6 @@ const Sound = {
     filter.type = "lowpass";
     filter.frequency.setValueAtTime(1150, now);
 
-    // BGM 볼륨 상향 적용
     gain.gain.setValueAtTime(0.0001, now);
     gain.gain.linearRampToValueAtTime(0.11, now + 0.05);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 1.45);
@@ -453,14 +459,12 @@ const Sound = {
     this.init();
     this.startBgm();
   },
-  // 기계식 청축 키보드 '딸칵' 맑은 타건음 합성
   playBlueSwitchClick() {
     if (!this.sfxOn || document.hidden) return;
     this.init();
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
 
-    // 1) '딸' - 클릭 재킷이 꺾이는 고음의 맑은 임펄스
     const osc1 = this.ctx.createOscillator();
     const g1 = this.ctx.createGain();
     osc1.type = "sine";
@@ -473,7 +477,6 @@ const Sound = {
     osc1.start(t);
     osc1.stop(t + 0.02);
 
-    // 2) '칵' - 0.028초 뒤 스위치 하우징 바텀아웃 공명 + 맑은 고역 클릭 노이즈
     const t2 = t + 0.028;
     const osc2 = this.ctx.createOscillator();
     const g2 = this.ctx.createGain();
@@ -487,7 +490,6 @@ const Sound = {
     osc2.start(t2);
     osc2.stop(t2 + 0.03);
 
-    // 짧은 화이트 노이즈 버스트로 청축 특유의 찰랑이는 질감 추가
     const bufSize = Math.floor(this.ctx.sampleRate * 0.016);
     const buffer = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
     const data = buffer.getChannelData(0);
@@ -679,15 +681,25 @@ function renderTray() {
         el.appendChild(pc);
       }
     }
-    el.addEventListener("pointerdown", e => startDrag(e, idx));
     slot.appendChild(el);
   });
 }
 
-function startDrag(e, slotIdx) {
+// 슬롯 전체 영역 터치 지원 및 포인터 캡처 고정
+traySlots.forEach((slot, idx) => {
+  slot.addEventListener("pointerdown", e => startDrag(e, idx, slot));
+});
+
+function startDrag(e, slotIdx, slotEl) {
   const piece = trayPieces[slotIdx];
-  if (!piece) return;
+  if (!piece || dragState) return;
   e.preventDefault();
+  e.stopPropagation();
+
+  if (slotEl && slotEl.setPointerCapture && e.pointerId !== undefined) {
+    try { slotEl.setPointerCapture(e.pointerId); } catch {}
+  }
+
   Sound.init(); Sound.startBgm(); Sound.pick();
   const boardRect = boardEl.getBoundingClientRect();
   const cellSize = (boardRect.width - 4 * (GRID_SIZE - 1)) / GRID_SIZE;
@@ -705,7 +717,7 @@ function startDrag(e, slotIdx) {
   }
   document.body.appendChild(proxy);
   if (traySlots[slotIdx].firstElementChild) traySlots[slotIdx].firstElementChild.style.opacity = "0.2";
-  dragState = { slotIdx, piece, proxy, cellSize, targetR: -1, targetC: -1 };
+  dragState = { slotIdx, piece, proxy, cellSize, targetR: -1, targetC: -1, pointerId: e.pointerId };
   updateDragPosition(e.clientX, e.clientY);
 }
 
@@ -867,9 +879,21 @@ async function openRankModal() {
   `).join("");
 }
 
-window.addEventListener("pointermove", e => { if (dragState) updateDragPosition(e.clientX, e.clientY); });
-window.addEventListener("pointerup", () => { if (dragState) endDrag(); });
-window.addEventListener("pointercancel", () => { if (dragState) endDrag(); });
+window.addEventListener("pointermove", e => {
+  if (dragState && (dragState.pointerId === undefined || e.pointerId === dragState.pointerId)) {
+    updateDragPosition(e.clientX, e.clientY);
+  }
+}, { passive: false });
+window.addEventListener("pointerup", e => {
+  if (dragState && (dragState.pointerId === undefined || e.pointerId === dragState.pointerId)) {
+    endDrag();
+  }
+});
+window.addEventListener("pointercancel", e => {
+  if (dragState && (dragState.pointerId === undefined || e.pointerId === dragState.pointerId)) {
+    endDrag();
+  }
+});
 
 document.getElementById("btnBgm").addEventListener("click", e => {
   Sound.init();
