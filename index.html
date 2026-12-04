@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Block Blast 8x8 - 오늘의 순위</title>
+<title>Block Blast 8x8 - 실시간 랭킹</title>
 <style>
   * {
     box-sizing: border-box;
@@ -379,16 +379,6 @@
   .rank-num { font-weight: 800; width: 22px; flex-shrink: 0; color: #9ba5c4; }
   .rank-item.top1 .rank-num { color: #ffcf4d; }
   .rank-name { font-weight: 700; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .streak-badge {
-    background: linear-gradient(135deg, #f97316, #dc2626);
-    color: #fff;
-    font-size: 10px;
-    font-weight: 800;
-    padding: 2px 6px;
-    border-radius: 999px;
-    flex-shrink: 0;
-    box-shadow: 0 1px 6px rgba(239, 68, 68, 0.45);
-  }
   .rank-score { font-weight: 800; color: #6ee7b7; flex-shrink: 0; }
   .db-badge { font-size: 11px; color: #6ee7b7; margin-bottom: 8px; }
   .submit-msg { font-size: 13px; font-weight: 700; color: #6ee7b7; min-height: 20px; margin-bottom: 6px; }
@@ -399,12 +389,12 @@
   <div class="header">
     <div class="score-row">
       <div class="score-box world" id="worldBestBox">
-        <span class="score-label">🏆 오늘 1위</span>
+        <span class="score-label">🏆 전체 1위</span>
         <span class="score-val" id="worldBestScore">-</span>
         <span class="world-holder" id="worldBestName">로딩중</span>
       </div>
       <div class="score-box">
-        <span class="score-label">오늘 내 최고</span>
+        <span class="score-label">내 최고</span>
         <span class="score-val" id="myBestScore">0</span>
       </div>
       <div class="score-box">
@@ -414,7 +404,7 @@
     </div>
 
     <div class="controls">
-      <button class="btn-icon" id="btnRank"><span>🏆</span><span>오늘순위</span></button>
+      <button class="btn-icon" id="btnRank"><span>🏆</span><span>순위</span></button>
       <button class="btn-icon" id="btnBgm"><span>🎵</span><span>BGM</span></button>
       <button class="btn-icon" id="btnSfx"><span>🔊</span><span>SFX</span></button>
       <button class="btn-icon" id="btnReset"><span>🔄</span><span>리셋</span></button>
@@ -456,8 +446,8 @@
 
   <div class="modal-backdrop" id="rankModal">
     <div class="modal">
-      <h2>🏆 오늘의 순위 TOP 10</h2>
-      <div class="db-badge" id="todayDateBadge">매일 자정(00:00) 초기화 · 연속 1위 누적</div>
+      <h2>🏆 실시간 TOP 10</h2>
+      <div class="db-badge">개인 최고 기록 자동 갱신 모드</div>
       <div class="rank-list" id="rankList"></div>
       <button class="btn-secondary" id="btnCloseRank">닫기</button>
     </div>
@@ -503,33 +493,6 @@ function getPlayerId() {
     SafeStorage.set("bb8_player_id", pid);
   }
   return pid;
-}
-
-function getKstDateKey(offsetDays = 0) {
-  const now = new Date();
-  const kstMs = now.getTime() + (now.getTimezoneOffset() * 60000) + (9 * 3600000) + (offsetDays * 86400000);
-  const d = new Date(kstMs);
-  const y = d.getUTCFullYear();
-  const m = String(d.getUTCMonth() + 1).padStart(2, "0");
-  const day = String(d.getUTCDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-}
-
-function getTodayMyBest() {
-  const today = getKstDateKey(0);
-  const savedDate = SafeStorage.get("bb8_best_date", "");
-  if (savedDate !== today) {
-    SafeStorage.set("bb8_best_date", today);
-    SafeStorage.set("bb8_my_best_today", "0");
-    return 0;
-  }
-  return parseInt(SafeStorage.get("bb8_my_best_today", "0"), 10) || 0;
-}
-
-function setTodayMyBest(val) {
-  const today = getKstDateKey(0);
-  SafeStorage.set("bb8_best_date", today);
-  SafeStorage.set("bb8_my_best_today", String(val));
 }
 
 const Sound = {
@@ -740,65 +703,38 @@ window.addEventListener("focus", () => {
   if (!document.hidden) Sound.resumeFromBackground();
 });
 
+// 전체 누적 토탈 리더보드 매니저 (12월 3일자 일일 기록까지 자동 합산 복구)
 const Leaderboard = {
   dbUrl: FIREBASE_DB_URL.replace(/\/$/, ""),
   cachedRanks: [],
 
-  async getDayWinnerPid(dateKey) {
+  async fetchTopRanks() {
     try {
-      const res = await fetch(`${this.dbUrl}/daily_scores/${dateKey}.json`);
-      const data = await res.json();
-      if (!data) return null;
-      let topPid = null;
-      let topScore = -1;
-      for (const [pid, item] of Object.entries(data)) {
-        if (item && typeof item.score === "number" && item.score > topScore) {
-          topScore = item.score;
-          topPid = pid;
+      const [totalRes, dec3Res] = await Promise.all([
+        fetch(`${this.dbUrl}/scores.json`),
+        fetch(`${this.dbUrl}/daily_scores/2026-12-03.json`).catch(() => null)
+      ]);
+      const totalData = (await totalRes.json()) || {};
+      const dec3Data = dec3Res ? ((await dec3Res.json()) || {}) : {};
+
+      const merged = {};
+      for (const [key, item] of Object.entries(totalData)) {
+        if (item && typeof item.score === "number") {
+          merged[key] = { name: item.name || "익명플레이어", score: item.score };
         }
       }
-      return topPid;
-    } catch {
-      return null;
-    }
-  },
-
-  async fetchTodayRanks() {
-    const todayKey = getKstDateKey(0);
-    try {
-      const res = await fetch(`${this.dbUrl}/daily_scores/${todayKey}.json`);
-      const data = await res.json();
-      if (!data) {
-        this.cachedRanks = [];
-        return [];
-      }
-
-      const list = Object.entries(data)
-        .filter(([, item]) => item && typeof item.score === "number")
-        .map(([pid, item]) => ({
-          pid,
-          name: item.name || "익명플레이어",
-          score: item.score,
-          streakDays: 1
-        }))
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 10);
-
-      if (list.length > 0) {
-        const currentLeaderPid = list[0].pid;
-        let streak = 1;
-        for (let d = 1; d <= 30; d++) {
-          const pastKey = getKstDateKey(-d);
-          const pastWinnerPid = await this.getDayWinnerPid(pastKey);
-          if (pastWinnerPid && pastWinnerPid === currentLeaderPid) {
-            streak++;
-          } else {
-            break;
+      // 3일자 순위 기록 병합 (동일 플레이어 ID면 최고 점수 유지)
+      for (const [key, item] of Object.entries(dec3Data)) {
+        if (item && typeof item.score === "number") {
+          if (!merged[key] || item.score > merged[key].score) {
+            merged[key] = { name: item.name || "익명플레이어", score: item.score };
           }
         }
-        list[0].streakDays = streak;
       }
 
+      const list = Object.values(merged)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 10);
       this.cachedRanks = list;
       return list;
     } catch {
@@ -809,18 +745,22 @@ const Leaderboard = {
   async syncPlayerBest(name, newScore, forceName = false) {
     const cleanName = (name || "").trim().slice(0, 10) || "익명플레이어";
     const pid = getPlayerId();
-    const todayKey = getKstDateKey(0);
     SafeStorage.set("bb8_nickname", cleanName);
 
     try {
-      const checkRes = await fetch(`${this.dbUrl}/daily_scores/${todayKey}/${pid}.json`);
+      const [checkRes, dec3Res] = await Promise.all([
+        fetch(`${this.dbUrl}/scores/${pid}.json`),
+        fetch(`${this.dbUrl}/daily_scores/2026-12-03/${pid}.json`).catch(() => null)
+      ]);
       const existing = await checkRes.json();
-      const prevBest = existing && typeof existing.score === "number" ? existing.score : 0;
-      const localTodayBest = getTodayMyBest();
-      const finalBest = Math.max(prevBest, newScore, localTodayBest);
+      const dec3Item = dec3Res ? await dec3Res.json() : null;
 
-      if (newScore > prevBest || !existing || forceName) {
-        await fetch(`${this.dbUrl}/daily_scores/${todayKey}/${pid}.json`, {
+      const prevBest = existing && typeof existing.score === "number" ? existing.score : 0;
+      const dec3Best = dec3Item && typeof dec3Item.score === "number" ? dec3Item.score : 0;
+      const finalBest = Math.max(prevBest, dec3Best, newScore, myBest);
+
+      if (finalBest > prevBest || !existing || forceName) {
+        await fetch(`${this.dbUrl}/scores/${pid}.json`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -833,12 +773,12 @@ const Leaderboard = {
 
       if (finalBest > myBest) {
         myBest = finalBest;
-        setTodayMyBest(myBest);
+        SafeStorage.set("bb8_my_best", myBest);
         updateScoreUI();
       }
 
-      await this.fetchTodayRanks();
-      return { ok: true, isNewRecord: newScore > prevBest, best: finalBest };
+      await this.fetchTopRanks();
+      return { ok: true, isNewRecord: newScore > Math.max(prevBest, dec3Best), best: finalBest };
     } catch {
       return { ok: false };
     }
@@ -848,7 +788,10 @@ const Leaderboard = {
 let grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
 let trayPieces = [null, null, null];
 let score = 0;
-let myBest = getTodayMyBest();
+let myBest = Math.max(
+  parseInt(SafeStorage.get("bb8_my_best", "0"), 10) || 0,
+  parseInt(SafeStorage.get("bb8_my_best_today", "0"), 10) || 0
+);
 let combo = 0;
 let turnsSinceLastClear = 0;
 let dragState = null;
@@ -1180,11 +1123,10 @@ function processLineClears() {
 }
 
 function updateScoreUI() {
-  myBest = getTodayMyBest();
   currentScoreEl.textContent = score.toLocaleString();
   if (score > myBest) {
     myBest = score;
-    setTodayMyBest(myBest);
+    SafeStorage.set("bb8_my_best", myBest);
   }
   myBestScoreEl.textContent = myBest.toLocaleString();
 }
@@ -1208,13 +1150,13 @@ async function showGameOverModal() {
   if (savedNick) {
     inputRow.style.display = "none";
     changeBtn.style.display = "inline-block";
-    msgEl.textContent = `⏳ [${savedNick}]님 오늘 기록 확인 중...`;
+    msgEl.textContent = `⏳ [${savedNick}]님 기록 확인 중...`;
     const res = await Leaderboard.syncPlayerBest(savedNick, score, false);
     if (res.ok) {
       msgEl.textContent = res.isNewRecord
-        ? `🎉 [${savedNick}]님 오늘 신기록 자동 갱신! (${res.best.toLocaleString()}점)`
-        : `✅ [${savedNick}]님 오늘 최고 기록 유지 중 (${res.best.toLocaleString()}점)`;
-      await refreshTodayLeaderboard();
+        ? `🎉 [${savedNick}]님 신기록 자동 갱신! (${res.best.toLocaleString()}점)`
+        : `✅ [${savedNick}]님 최고 기록 유지 중 (${res.best.toLocaleString()}점)`;
+      await refreshWorldLeaderboard();
     } else {
       msgEl.textContent = "⚠️ 서버 연결 확인 필요";
     }
@@ -1240,44 +1182,36 @@ function resetGame() {
   refillTrayIfEmpty();
 }
 
-async function refreshTodayLeaderboard() {
-  const ranks = await Leaderboard.fetchTodayRanks();
+async function refreshWorldLeaderboard() {
+  const ranks = await Leaderboard.fetchTopRanks();
   if (ranks.length > 0) {
-    const top1 = ranks[0];
-    worldBestScoreEl.textContent = top1.score.toLocaleString();
-    const streakLabel = top1.streakDays >= 2 ? ` (${top1.streakDays}일째)` : "";
-    worldBestNameEl.textContent = `${top1.name}${streakLabel}`;
+    worldBestScoreEl.textContent = ranks[0].score.toLocaleString();
+    worldBestNameEl.textContent = ranks[0].name;
   } else {
     worldBestScoreEl.textContent = "0";
-    worldBestNameEl.textContent = "오늘 첫 1위 도전!";
+    worldBestNameEl.textContent = "첫 1위 도전!";
   }
 }
 
 async function openRankModal() {
   const modal = document.getElementById("rankModal");
   const listEl = document.getElementById("rankList");
-  const dateBadgeEl = document.getElementById("todayDateBadge");
-  dateBadgeEl.textContent = `${getKstDateKey(0)} 오늘의 순위 · 자정 초기화`;
-  listEl.innerHTML = "<div style='text-align:center;color:#9ba5c4;padding:20px;'>오늘의 순위 불러오는 중...</div>";
+  listEl.innerHTML = "<div style='text-align:center;color:#9ba5c4;padding:20px;'>불러오는 중...</div>";
   modal.classList.add("show");
 
-  const ranks = await Leaderboard.fetchTodayRanks();
+  const ranks = await Leaderboard.fetchTopRanks();
   if (!ranks.length) {
-    listEl.innerHTML = "<div style='text-align:center;color:#9ba5c4;padding:20px;'>오늘 아직 등록된 기록이 없습니다.<br>첫 번째 1위가 되어보세요!</div>";
+    listEl.innerHTML = "<div style='text-align:center;color:#9ba5c4;padding:20px;'>아직 등록된 기록이 없습니다.<br>첫 번째 1위가 되어보세요!</div>";
     return;
   }
 
   listEl.innerHTML = ranks.map((item, i) => {
     const safeName = String(item.name).replace(/[<>&"']/g, "");
-    const streakHtml = (i === 0 && item.streakDays >= 2)
-      ? `<span class="streak-badge">🔥 ${item.streakDays}일째</span>`
-      : "";
     return `
       <div class="rank-item ${i === 0 ? "top1" : ""}">
         <div class="rank-left">
           <span class="rank-num">${i === 0 ? "👑" : i + 1}</span>
           <span class="rank-name">${safeName}</span>
-          ${streakHtml}
         </div>
         <span class="rank-score">${item.score.toLocaleString()}점</span>
       </div>
@@ -1338,7 +1272,7 @@ document.getElementById("btnSubmitScore").addEventListener("click", async () => 
     document.getElementById("nickInputRow").style.display = "none";
     document.getElementById("btnChangeNick").style.display = "inline-block";
     msgEl.textContent = `✅ [${nick}] 등록 완료! 이후부터 자동 갱신됩니다.`;
-    await refreshTodayLeaderboard();
+    await refreshWorldLeaderboard();
   } else {
     btn.disabled = false; msgEl.textContent = "⚠️ 등록 실패";
   }
@@ -1346,7 +1280,7 @@ document.getElementById("btnSubmitScore").addEventListener("click", async () => 
 
 buildBoardUI();
 resetGame();
-refreshTodayLeaderboard();
+refreshWorldLeaderboard();
 </script>
 </body>
 </html>
