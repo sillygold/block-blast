@@ -2,8 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>블락블라스터 v2.6</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>블락블라스터 v2.7</title>
 <style>
   * {
     box-sizing: border-box;
@@ -837,6 +837,87 @@ body.large #studio :is(button,#pairLines,#notice26,#mine26){font-size:16px}
 .split26>*{overflow-wrap:anywhere}
 .teamTotal{flex-wrap:wrap}
 #duo26 #pairLines{font-variant-numeric:tabular-nums}
+.quickFamily,.pairPrefs,.world27,.map27{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:7px 0}
+#quick27{grid-template-columns:1.25fr 1fr 1fr}
+.quickFamily button,.world27 button,.map27 button{padding:6px 2px;line-height:1.35;font-size:14px}
+.quickFamily button{background:#1f535b;border-color:#53bca3;color:#d3fff0}
+.quickFamily button:last-child{background:#465289;border-color:#9bafff;color:white}
+.world27,.map27{grid-template-columns:repeat(5,minmax(0,1fr))}
+.map27 button{font-weight:850;font-size:17px}
+.map27 small{display:block;color:#ffd883;font-size:12px;letter-spacing:-1px}
+.map27 .picked small{color:#754616}
+.voyHead{display:flex;align-items:center;justify-content:space-between;font-size:18px;margin:12px auto;color:#aaf9e9}
+.voyHead b,.bigStars,.award27 .unlocked{color:#ffdd8a}
+.bigStars{text-align:center;font-size:42px;letter-spacing:4px}
+.award27{text-align:left;margin:12px 0;font-size:15px;line-height:1.8}
+.award27 summary{font-size:16px;cursor:pointer;color:#c3f9ec}
+#studio.voyage .teamTotal{display:block;line-height:1.32}
+#studio.voyage #pairScore{display:block;font-size:clamp(17px,4.9vw,24px);word-break:keep-all}
+#studio.voyage #pairLines{font-size:15px}
+#studio.voyage .split26>*{line-height:1.1;padding:4px}
+#duo26{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body.large .hub :is(button,select,p,summary),body.large #studio.voyage #pairLines{font-size:17px}
+body.large #studio.voyage #pairScore{font-size:21px}
+body.simple #quick27{grid-template-columns:1fr}
+@media(min-width:650px) and (min-aspect-ratio:9/10) and (max-aspect-ratio:11/10){
+ #duo26 #studio{--edge:min(94dvh,61vw);width:99vw;display:grid;grid-template-columns:var(--edge) 36vw;grid-template-rows:auto auto;gap:2dvh 1vw;align-items:center}
+ #tiles26{grid-area:1/1/3/2}
+ #pairHeader{align-self:end}
+ #control26{align-self:start}
+ #actions26{flex-wrap:wrap}
+ #actions26 button{flex:1 1 27%}
+}
+@media(min-aspect-ratio:11/10){
+ #duo26 #studio{--edge:min(calc(96dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)),calc(56vw - env(safe-area-inset-left) - env(safe-area-inset-right)),1050px)}
+}
+@media(max-height:460px){
+ #studio.voyage .teamTotal{margin:3px 0}
+ #studio.voyage #pairScore,body.large #studio.voyage #pairScore{font-size:16px}
+ #studio.voyage #pairLines,body.large #studio.voyage #pairLines{font-size:14px}
+ #studio.voyage #notice26{font-size:12px;line-height:1.1;margin-top:3px}
+ #studio.voyage #hand26{height:15dvh}
+}
+@media(horizontal-viewport-segments:2){
+ #duo26 #studio{--edge:min(95dvh,env(viewport-segment-width 0 0))!important;width:100vw;display:grid;grid-template-columns:env(viewport-segment-width 0 0) env(viewport-segment-width 1 0);column-gap:calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0))}
+ #tiles26{grid-area:1/1/3/2;justify-self:center}
+}
+
+#garden27{background:#091f30ef;padding:env(safe-area-inset-top) 4px env(safe-area-inset-bottom)}
+#garden27 .modal{width:min(97vw,620px);padding:12px;background:linear-gradient(#193e46,#14243c);border:1px solid #627f87;max-height:calc(97dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+#garden27 .topline{border:none}
+#gardenView{isolation:isolate;border-radius:19px;overflow:hidden;box-shadow:0 5px #906042,0 9px #41372f,0 11px 22px #07121a50}
+.gardenSky{background:radial-gradient(ellipse 31% 55% at 12% 115%,#529859 98%,transparent),radial-gradient(ellipse 48% 55% at 67% 119%,#62b45b 98%,transparent),radial-gradient(ellipse 48% 65% at 102% 108%,#519767 98%,transparent),radial-gradient(circle at 65% 88%,#fff9af 9%,#ffda8780 10%,transparent 26%),linear-gradient(#74d2f8,#e8ffeb);height:clamp(74px,12vw,98px);padding:10px 12px;display:flex;align-items:start;justify-content:space-between;text-align:left;gap:4px;color:#133442}
+.gardenSky b{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:17px;line-height:1.35}
+.gardenSky span{white-space:nowrap;background:#153949;color:#ffe493;padding:4px 9px;border-radius:20px;font-weight:800}
+.grass27{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));padding:1.5%;background:radial-gradient(circle at 9% 15%,#e6ef9d 1px,transparent 2px) 0 0/53px 41px,radial-gradient(circle at 89% 57%,#559a5255 2px,transparent 3px) 0 0/65px 65px,conic-gradient(from 90deg,#a7db74 25%,#9bd26c 25% 50%,#a7db74 50% 75%,#9bd26c 75%) center top/24.25% 27.6%;box-shadow:inset 0 5px 9px #276c5b63;border-bottom:5px solid #73b758}
+#grass button{border:0;border-radius:9px;background:transparent;box-shadow:none;aspect-ratio:1;height:auto;width:100%;min-height:0;padding:0;touch-action:manipulation;position:relative}
+#grass button.available{box-shadow:inset 0 0 0 1.5px #3b7a5099}
+#grass button.chosen,.decor27 button.chosen{outline:3px solid #fff7af;outline-offset:-2px;background:#ffe57866}
+#grass button:hover{background:#fff4}
+#grass svg{width:117%;position:absolute;left:-8%;bottom:0;overflow:visible;pointer-events:none}
+#garden27 #gardenMsg{margin:17px 0 0;color:#cdffe7;font-size:16px;min-height:25px}
+.decor27{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.decor27 button{display:flex;flex-direction:column;align-items:center;justify-content:space-between;line-height:1.4;padding:4px 1px;font-size:14px;border-radius:12px;background:#295251}
+.decor27 button.locked{background:#182d3b;color:#dae7f0}
+.decor27 .locked svg{opacity:.6}
+.decor27 small{display:block;color:#ffde96;font-size:13px}
+.decor27 svg{width:100%;max-width:60px}
+#garden27 .nap{opacity:0}
+.puppy{transform-origin:center;animation:walk27 12s infinite ease-in-out}
+.puppy .feet{animation:feet27 12s infinite}
+.puppy .pup{animation:pup27 12s infinite;transform-origin:50% 65%}
+.puppy .nap{animation:nap27 12s infinite}
+@keyframes walk27{0%,100%{transform:translateX(-5px)}30%,74%{transform:translateX(5px)}75%{transform:translateX(5px) scaleX(-1)}99%{transform:translateX(-5px) scaleX(-1)}}
+@keyframes feet27{0%,10%,20%,30%,75%,85%,95%,100%{opacity:1;transform:skewX(5deg)}5%,15%,25%,80%,90%{transform:skewX(-6deg)}33%,72%{opacity:0}}
+@keyframes pup27{0%,30%,75%,100%{transform:none;opacity:1}34%,50%{transform:translateY(4px) rotate(-12deg);opacity:1}51%,73%{opacity:0}}
+@keyframes nap27{0%,50%,74%,100%{opacity:0}51%,73%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.puppy,.puppy *{animation:none!important}}
+@media(max-width:540px){.decor27{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:350px){.decor27{grid-template-columns:repeat(3,minmax(0,1fr))}.gardenSky{padding:7px}}
+@media(max-height:500px) and (orientation:landscape){#garden27 .modal{width:95vw}#gardenView{width:41%;float:left;position:sticky;top:0;margin-right:2%}#gardenTools{margin-left:43%}.decor27{grid-template-columns:repeat(4,minmax(0,1fr))}.gardenSky{height:54px}}
+#garden27 .gardenSky b{color:#153449;text-shadow:0 1px 0 #fffe}
+#garden27 .decor27 b{color:#fff}
+#clubContent .map27 .picked small{color:#ffedb0}
 
 </style>
 </head>
@@ -955,6 +1036,7 @@ body.large #studio :is(button,#pairLines,#notice26,#mine26){font-size:16px}
 <div class="modal-backdrop" id="home"><div class="modal hub">
  <div class="brandIcon">◆</div><h2>블락블라스터</h2>
  <button id="resume" class="primary"></button>
+ <div class="quickFamily" id="quick27"><button id="quickEasy">편안한 플레이</button><button id="quickLearn">입문 연습</button><button id="quickVoyage">협동 모험</button></div>
  <div id="routes">
   <button id="playMenu"><i>▦</i>일반 플레이</button><button id="dailyMenu"><i>☀</i>오늘의 도전</button>
   <button id="stageMenuBtn"><i>⚑</i>스테이지</button><button id="familyMenu"><i>♥</i>가족·친구</button>
@@ -1022,6 +1104,12 @@ body.large #studio :is(button,#pairLines,#notice26,#mine26){font-size:16px}
 </section>
 <div id="panel26" hidden><section class="modal hub" id="sheet26"></section></div>
 </div>
+<div class="modal-backdrop" id="garden27"><section class="modal hub">
+<div class="topline"><button id="gardenBack">‹ 가족방</button><b>힐링 정원</b><button id="gardenHelp">도움말</button></div>
+<div id="gardenView"></div>
+<p id="gardenMsg" role="status"></p>
+<div id="gardenTools"></div>
+</section></div>
 
 <script>
 const FIREBASE_DB_URL = "https://realtime-database-46757-default-rtdb.firebaseio.com";
@@ -1565,15 +1653,15 @@ function triggerClearEffects(mainText, subText, isAllClear, clearedCoords) {
 
 function renderBoard(previewCells = [], previewColor = null, clearRows = [], clearCols = []) {
   const showFX=mode==="stage"||boardEl.wasStage;boardEl.wasStage=mode==="stage";
-  const previewSet = new Set(previewCells.map(([r, c]) => `${r},${c}`));
+  const previewSet = previewCells.length?new Set(previewCells.map(([r,c])=>r*8+c)):null;
   const rowSet = new Set(clearRows), colSet = new Set(clearCols);
   const cells = boardEl.children;
   for (let r = 0; r < GRID_SIZE; r++) {
     for (let c = 0; c < GRID_SIZE; c++) {
       const cell = cells[r * GRID_SIZE + c];
-      const key = `${r},${c}`;
+      const key=r*8+c;
       const filled = grid[r][c];
-      const ghost=!filled&&previewSet.has(key)&&previewColor;
+      const ghost=!filled&&previewSet?.has(key)&&previewColor;
       const color=filled||ghost||'';
       const cls='cell'+(mode==='stage'&&gems.includes(r*8+c)?' jewelTarget':'')+
         (color?' filled':'')+(ghost?' ghost':'')+(color&&(rowSet.has(r)||colSet.has(c))?' clear-preview':'');
@@ -1605,6 +1693,7 @@ function canPlaceAnywhere(shape) {
 function renderTray() {
   traySlots.forEach((slot, idx) => {
     const piece = trayPieces[idx];
+    if(!piece&&!slot.firstElementChild){slot.rendered=piece;return}
     if(slot.rendered===piece&&piece&&slot.firstElementChild){
       slot.firstElementChild.classList.toggle('unplayable',!canPlaceAnywhere(piece.shape));
       slot.firstElementChild.style.opacity='';
@@ -1962,9 +2051,10 @@ function refill(){
   const {set,colors}=draw(grid,mode,score,rng);
   trayPieces=set.map((i,j)=>({shape:SHAPES[i],color:colors[j]}));
 }
+function textIfDifferent(el,value){if(el.textContent!==value)el.textContent=value}
 function hud(){
-  $('modeBtn').textContent=(mode==='stage'?(relaxed?'편안 ':'단계 ')+date:mode==='daily'?'일일':modes[mode].name)+(assisted?' +':'')+' ▾';
-  document.body.dataset.mode=mode;
+  textIfDifferent($('modeBtn'),(mode==='stage'?(relaxed?'편안 ':'단계 ')+date:mode==='daily'?'일일':modes[mode].name)+(assisted?' +':'')+' ▾');
+  if(document.body.dataset.mode!==mode)document.body.dataset.mode=mode;
   updateComboBadge();
   if((mode==='easy'||mode==='healing')&&combo>1)comboPillEl.textContent='×'+combo;
   const left=combo?(relaxed?8:limit(mode))-turnsSinceLastClear:0;
@@ -1978,15 +2068,16 @@ function hud(){
     meter.title='콤보 기회 '+left+'회';meter.left=left;
   }
   $('undo').disabled=mode==='easy'?!history5.length:!undo;
-  $('swap').textContent=replacing?'취소':mode==='easy'?'교체 ∞':'교체 '+swaps;
+  textIfDifferent($('swap'),replacing?'취소':mode==='easy'?'교체 ∞':'교체 '+swaps);
   $('swap').disabled=!swaps;
-  $('dateTag').textContent=mode==='daily'?date.slice(5):'';
+  textIfDifferent($('dateTag'),mode==='daily'?date.slice(5):'');
   if(mode==='stage')stageStatus();
   animateScore();
-  myBestScoreEl.textContent=myBest.toLocaleString();
-  myBestScoreEl.previousElementSibling.textContent=record?'★ 신기록':assisted?'보조 최고':'내 최고';
+  textIfDifferent(myBestScoreEl,myBest.toLocaleString());
+  textIfDifferent(myBestScoreEl.previousElementSibling,record?'★ 신기록':assisted?'보조 최고':'내 최고');
   for(const el of [currentScoreEl,myBestScoreEl,worldBestScoreEl]){
     const n=el===currentScoreEl?score.toLocaleString().length:el.textContent.length;
+    if(el.size27===n)continue;el.size27=n;
     el.style.fontSize=n>=8&&CSS.supports('font-size:1cqi')?'min('+Math.min(17,180/n)+'px,'+(157/n)+'cqi)':n>=10?'clamp(9px,2.7vw,13px)':n>=8?'clamp(11px,3.2vw,15px)':n>6?'15px':'';
   }
   renderTray();
@@ -3177,6 +3268,11 @@ function paintRoom(){
     para(panel,'가족 플레이를 확정하면 기여도가 반영됩니다. 콤보는 판마다 최대 콤보를 더합니다. 외형은 한 번에 하나씩 적용합니다.');
   }
   if(tab==='play'){
+    if(hubState.voyageVersion===1){
+      const row=node(panel,'div',null,'quickFamily');
+      act(row,'협동 모험','openVoyage',()=>Duo.open('voyage'));
+      act(row,'힐링 정원','openGarden',()=>Garden.open());
+    }
     if(hubState.teamVersion===1)act(panel,'◆ 실시간 2인 협동 · 대기실','openTeam',Duo.open,'primary');
     if(hubState.liveVersion===1)act(panel,'⚡ 실시간 1대1 · 대기실','liveOpen',openArena,'primary');
     const play=tile(panel);node(play,'b','가족 기록에 도전');
@@ -4225,6 +4321,395 @@ function practiceRules({SHAPES,startFX,resolve24}){
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=practiceRules;
 
+// Retain the original synth for isolated taps. Reuse its waveform for overlapping taps.
+(()=>{
+ const original=Sound.playBlueSwitchClick;
+ let buffer,rate=0,last=-Infinity;
+ Sound.place=function(){
+   if(!this.sfxOn||document.hidden)return;
+   const t=performance.now(),rapid=t-last<75;
+   last=t;
+   const ctx=this.ctx;
+   if(ctx&&ctx.state==='running'&&rapid&&buffer&&ctx.sampleRate===buffer.sampleRate){
+     const src=ctx.createBufferSource();
+     src.buffer=buffer;src.connect(bus(this,false));src.start();
+     return;
+   }
+   original.call(this);
+   if(!this.ctx||!rapid||rate===this.ctx.sampleRate||!window.OfflineAudioContext)return;
+   try{
+     const hz=rate=this.ctx.sampleRate;
+     const offline=new OfflineAudioContext(1,Math.ceil(hz*.065),hz);
+     original.call({ctx:offline,mixContext:offline,fxBus:offline.destination,sfxOn:true,init(){}});
+     offline.startRendering().then(wave=>{if(rate===hz)buffer=wave}).catch(()=>{});
+   }catch{/* The regular synthesizer remains available. */}
+ };
+})();
+
+'use strict';
+// Voyage 1. Both server and browser use these pure functions. State contains no solution.
+function voyageRules(E){
+ const worlds=['들꽃 언덕','수정 호수','서리 고개','노을 항구','별빛 봉우리'];
+ const goals={lines:'줄',g:'보석',i:'얼음',s:'돌',t:'상자',max:'콤보',multi:'동시',all:'올 클리어'};
+ const marks=['첫 발자국','다섯 걸음','열 걸음','모험가','탐험가','길잡이','원정대','정상 정복','별 한 줌','별빛 지도','은하 정원','온 별을 담아',...worlds.map(x=>x+' 완주')];
+ const decor=['흰 데이지','나무 화단','작은 솔','강아지','분홍 튤립','통나무 벤치','주황 나리','돌담 화단','잔잔한 연못','사과나무','햇살 의자','수국','돌 분수','푸른 소나무','오두막','바람개비','노랑 장미','라벤더 화단','버드나무','개집','둥근 분수','수련 연못','하얀 벤치','딸기밭','벚나무','보라 붓꽃','버섯 집','하늘색 풍차','달빛 샘','호숫가 정자','가을 단풍','별꽃 화단','금빛 해바라기','숲속 별장','무지개 나무','별빛 분수'];
+ const thresholds=[0,0,0,0,1,2,3,4,6,9,12,15,18,21,24,28,32,36,40,45,50,55,60,68,76,85,95,108,120,135,150,170,195,220,250,280];
+ function badges(best){
+   const n=Object.keys(best).length,stars=Object.values(best).reduce((a,b)=>a+b,0);
+   return [...[1,5,10,20,40,60,80,100].map(k=>n>=k),...[10,50,150,300].map(k=>stars>=k),
+    ...worlds.map((_,i)=>Array.from({length:20},(_,j)=>i*20+j+1).every(k=>best[k]))];
+ }
+ function setup(level,n){
+   if(!Number.isInteger(level)||level<1||level>100||![8,10].includes(n))throw Error('level');
+   const w=Math.floor((level-1)/20),index=(level-1)%20;
+   let seed=level*6173+73;
+   const pick=m=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%m};
+   const mirror=!!(level%2),flip=!!(level&2),transpose=level%5===0||level%7===0;
+   const map=(r,c)=>{let x=mirror?n-1-c:c,y=flip?n-1-r:r;return transpose?x*n+y:y*n+x};
+   const board=Array(n*n).fill(0),fx={},path=[],goal={};
+   const rails=w===2?1:w===4?(index<8?1:2):0;
+   const count=[2+Math.floor(index/8),3+index%3,2+index%4,4+Number(index>=10),4+Math.floor(index/8)][w];
+   const base=pick(n-count+1),paired=(w===1&&index%3===1)||w===3&&index%4!==0||w===4&&index%3!==0;
+   const empty=(w===0&&index%6===5)||(w>0&&index%5===4);
+   const double=paired&&!empty;
+   const extra=empty?(w===4?1:0):w===0?0:w===1?index%2:w===2?Math.floor(index/9):w===3?1+index%3:2+Math.floor(index/7);
+   const gemCount=w===1?1+index%3:w===4?1+index%2:0;
+   const chest=w>=3;
+   function hole(r,c,h,d){
+     const a=[];
+     for(let j=0;j<h;j++)for(let k=0;k<d;k++){const t=map(r+j,c+k);board[t]=0;a.push(t)}
+     const low=Math.min(...a),width=transpose?h:d,height=transpose?d:h;
+     const id=height===1?[0,0,1,3,5][width]:width===1?[0,0,2,4,6][height]:7;
+     path.push({r:Math.floor(low/n),c:low%n,k:id});
+   }
+   for(let y=0;y<count;y++)for(let x=0;x<n;x++)board[map(base+y,x)]=1+pick(8);
+   const gemCells=[];
+   for(let y=0;y<count;y++){
+     const r=base+y;
+     if(y<2&&double){
+       if(!y)hole(r,rails+1+pick(n-rails-3),2,index%2?1:2);
+     }else{
+       const width=empty?1:1+pick(w===0&&index<10?2:w===4?4:3);
+       const start=rails+1+pick(n-rails-width);
+       hole(r,start,1,width);
+       if(count-y<=extra){
+         const candidates=Array.from({length:n-rails-1},(_,j)=>rails+1+j).filter(x=>board[map(r,x)]);
+         hole(r,candidates[pick(candidates.length)],1,1);
+       }
+     }
+     gemCells.push(map(r,rails));
+   }
+   for(let x=0;x<rails;x++){
+     const gap=(base+count+pick(n-count))%n;
+     for(let y=0;y<n;y++){
+       const j=map(y,x);
+       if(y>=base&&y<base+count){
+         const type=(x+y+level)%3?'i':'s';fx[j]=type+'2';goal[type]=(goal[type]||0)+1;
+       }else board[j]=1+pick(8);
+     }
+     hole(gap,x,1,1);
+   }
+   for(let j=0;j<gemCount;j++)fx[gemCells[j]]='g1';
+   if(gemCount)goal.g=gemCount;
+   if(chest){fx[gemCells.at(-1)]='t'+count;goal.t=1}
+   goal.lines=count+rails;
+   if(double)goal.multi=2;
+   if((w===1&&index%4===0)||w>=3)goal.max=Math.min(path.length-extra,2+Math.floor(index/6));
+   if(empty)goal.all=1;
+   const three=path.length+(w<2?2:1),two=three+3,cap=two+Math.max(3,8-w);
+   return {level,w,board,fx,goal,path,three,two,cap};
+ }
+ function refill(s,i){
+   const a=s.adv,k=a.cycle[i],j=a.next[i];
+   s.hands[i]=Array.from({length:3},(_,x)=>({k:k[(x+j)%k.length],key:++s.serial,color:1+(s.serial+a.level+i*3)%8}));
+   a.next[i]+=3;
+ }
+ function fresh(level,n,soft){
+   if(typeof soft!=='boolean')throw Error('kind');
+   const {path,board,...a}=setup(level,n);
+   const s=E.fresh('soft',n,[level+27,level+901]);if(!soft){s.kind='expert';s.swaps=0}
+   a.soft=soft;a.rule=1;a.next=[0,0];a.counts={i:0,s:0,g:0,t:0};a.multi=0;
+   a.cycle=[0,1].map(i=>{
+     const ks=path.filter((_,j)=>j%2===i).map(m=>m.k);
+     while(ks.length%3)ks.push(a.goal.all?0:(level+ks.length+i)%3);
+     return ks;
+   });
+   if(soft)a.cap=Math.ceil(a.cap*1.5);
+   s.board=board;s.adv=a;
+   refill(s,0);refill(s,1);E.status(s);return s;
+ }
+ const amount=(s,k)=>k==='multi'?s.adv.multi:s.adv.counts[k]??s[k];
+ const remaining=s=>Object.entries(s.adv.goal).map(([k,v])=>[k,Math.max(0,v-amount(s,k))]).filter(x=>x[1]);
+ const label=s=>remaining(s).map(([k,v])=>goals[k]+' '+v).join(' · ')||'목표 달성';
+ function change(s,i,m){
+   if(!s.adv||s.finished)throw Error('phase');
+   const a=s.adv,h=s.hands[i],p=h[m.slot],q=s.people[i];
+   if(m.op==='rescue'){
+     if(!a.soft)throw Error('aid');
+     const at=rescue(s);
+     for(const j of at)s.board[j]=0;
+     for(const row of s.hands){
+       const j=row.findIndex(Boolean);
+       row[j]={...row[j],k:0,key:++s.serial};
+     }
+     s.rescues++;s.combo=s.miss=s.bonus=0;s.last=-1;E.status(s);
+     if(!s.free.every(Boolean))throw Error('aid');
+     return;
+   }
+   if(!Number.isInteger(m.slot)||!p||p.key!==m.key)throw Error('piece');
+   if(m.op==='swap'){
+     if(!a.soft||!p.k)throw Error('aid');
+     h[m.slot]={...p,k:0,key:++s.serial};E.status(s);return;
+   }
+   if(m.op!=='put')throw Error('aid');
+   const at=E.cells(s,p,m.r,m.c);if(!at)throw Error('collision');
+   const {hit,lines}=E.clearInfo(s,at);
+   for(const j of at)s.board[j]=p.color;
+   for(const [k,code] of Object.entries(a.fx)){
+     if(code[0]==='t'){
+       const hp=+code.slice(1)-lines;
+       if(hp>0){a.fx[k]='t'+hp;hit.delete(+k)}
+       else{delete a.fx[k];hit.add(+k);a.counts.t++}
+     }
+   }
+   for(const j of hit){
+     const f=a.fx[j];
+     if(f){if(f[1]==='2'){a.fx[j]=f[0]+'1';continue}
+       a.counts[f[0]]++;delete a.fx[j];
+     }
+     s.board[j]=0;
+   }
+   h[m.slot]=null;if(!h.some(Boolean))refill(s,i);
+   s.moves++;q.moves++;q.lines+=lines;s.lines+=lines;a.multi=Math.max(a.multi,lines);q.multi=Math.max(q.multi,lines);
+   s.bonus=0;
+   if(lines){
+     if(s.last===1-i){s.bonus=100;s.relays++;q.relays++}
+     s.combo++;s.miss=0;s.last=i;s.max=Math.max(s.max,s.combo);q.max=Math.max(q.max,s.combo);
+   }else{s.last=-1;if(++s.miss>=(a.soft?8:5)){s.combo=0;s.miss=0}}
+   const all=lines&&!s.board.some(Boolean)?1:0;
+   q.all+=all;s.all+=all;
+   const score=10*at.length+100*lines*s.combo+(lines>1?60*lines:0)+all*1000+s.bonus;
+   q.points+=score;s.score+=score;E.status(s);
+   a.stars=remaining(s).length?0:s.moves<=a.three?3:s.moves<=a.two?2:1;
+   s.finished=!!a.stars||s.moves>=a.cap||s.finished;
+ }
+ function rescue(s){
+   if(!s.adv.soft)throw Error('aid');
+   let best=[];
+   for(let r=0;r<s.n;r++){
+     const row=[];
+     for(let c=0;c<s.n;c++){const j=r*s.n+c;if(s.board[j]&&!s.adv.fx[j])row.push(j)}
+     if(row.length>best.length)best=row;
+   }
+   if(!best.length&&s.hands.every(h=>h.find(Boolean).k===0))throw Error('empty');
+   return best;
+ }
+ return {setup,fresh,change,rescue,remaining,label,worlds,goals,marks,badges,thresholds,decor};
+}
+if(typeof module!=='undefined'&&module.exports)module.exports=voyageRules;
+
+const Voyage=voyageRules(teamRules(SHAPES));
+const JourneyMenu=(()=>{
+ let level=1,n=8,soft=true,target='',chosen=false;
+ const A=Voyage,stars=x=>'★'.repeat(x)+'☆'.repeat(3-x);
+ const title=a=>'모험 '+a.level+' · '+(a.soft?'편안':'일반');
+ function invite(transmit){transmit('invite',{level,n,soft,target,kind:'voyage'})}
+ function list(content,{voyage:v,others},transmit,refresh){
+   if(!chosen){level=Array.from({length:100},(_,i)=>i+1).find(j=>!v.best[j])||1;chosen=true}
+   const w=Math.floor((level-1)/20);
+   const top=node(content,'div',null,'voyHead');
+   node(top,'strong',A.worlds[w]);node(top,'b','★ '+v.total+' / 300');
+   const worlds=node(content,'div',null,'world27');
+   A.worlds.forEach((x,j)=>act(worlds,(j+1)+'월드','world27_'+j,()=>{level=j*20+1;refresh()},j===w?'picked':'').title=x);
+   const grid=node(content,'div',null,'map27');
+   for(let j=w*20+1;j<=w*20+20;j++){
+     const b=act(grid,j,'level27_'+j,()=>{level=j;refresh()},j===level?'picked':'');
+     node(b,'small',stars(v.best[j]||0));
+   }
+   const el=node(content,'div',null,'card26'),s=A.fresh(level,n,soft),a=s.adv;
+   node(el,'strong',level+'단계 · '+A.label(s));para(el,'★★★ '+a.three+'수  ·  ★★ '+a.two+'수  ·  ★ '+a.cap+'수 이내');
+   const row=node(el,'div',null,'pairPrefs');
+   const kind=choices(row,'advKind',[['easy','편안한 모험'],['base','일반 모험']]);
+   kind.value=soft?'easy':'base';kind.onchange=()=>{soft=kind.value==='easy';refresh()};
+   const size=choices(row,'advSize',[['8','8×8 추천'],['10','10×10']]);
+   size.value=n;size.onchange=()=>{n=+size.value;refresh()};
+   para(el,soft?'무료 힌트 · 한 칸으로 교체 · 함께 구조':'콤보 기회 5회 · 보조 기능 없이 도전');
+   others=others.filter(x=>x.voyage);
+   if(others.length){
+     const partner=choices(el,'advPartner',others.map(x=>[x.id,x.nick]));
+     if(others.some(x=>x.id===target))partner.value=target;
+     partner.onchange=()=>target=partner.value;partner.onchange();
+     act(el,level+'단계 함께하기','invite27',()=>invite(transmit),'primary');
+   }else para(el,'다른 가족도 협동 모험을 열면 초대할 수 있어요.');
+   badges(content,v);
+ }
+ function badges(box,v){
+   const d=node(box,'details',null,'award27'),done=Object.keys(v.best).length;
+   node(d,'summary','모험 업적 '+v.badges.filter(Boolean).length+'/17 · 꽃 도장 '+done+'/100');
+   const targets=[1,5,10,20,40,60,80,100].map(x=>x+'단계 완료').concat([10,50,150,300].map(x=>'별 '+x+'개'),A.worlds.map((_,j)=>(j+1)+'월드 전체'));
+   A.marks.forEach((name,i)=>node(d,'div',(v.badges[i]?'◆ ':'◇ ')+name+' · '+targets[i],v.badges[i]?'unlocked':''));
+   node(d,'p','첫 성공 때마다 가족 도장 하나를 받아요. 크기와 난이도를 합쳐 단계별 최고 별만 더해요.');
+   node(d,'div',Object.keys(v.best).map(i=>'✿ '+i).join('  '),'unlocked');
+ }
+ function result(box,g,me,transmit,back){
+   const s=g.state,a=s.adv,re=g.reward;level=a.level;soft=a.soft;n=s.n;target=g.ids[1-me];
+   const el=node(box,'div',null,'card26');
+   node(el,'strong',level+'단계 · '+s.moves+'수 · '+s.lines+'줄 · 최고 '+s.max+'콤보');
+   if(re){
+     node(el,'div',stars(a.stars),'bigStars');
+     para(el,(re.first?'✿ 첫 성공 도장 획득!  ':'')+'별 +'+re.delta+' · 우리 가족 ★ '+re.total);
+     for(const i of re.earned)para(el,'새 업적 · '+A.marks[i]);
+     const unlocked=A.decor.filter((_,j)=>A.thresholds[j]>re.total-re.delta&&A.thresholds[j]<=re.total);
+     if(unlocked.length)para(el,'정원에 추가 · '+unlocked.join(', '));
+     if(level<100)act(box,'다음 단계 신청','advNext',()=>{level=a.level+1;invite(transmit)},'primary');
+   }else para(el,'남은 목표 · '+A.label(s));
+   act(box,'무료 재도전 신청','advRetry',()=>{level=a.level;invite(transmit)},'primary');
+   act(box,'모험 목록','advList',back);
+ }
+ return {list,title,result,badges};
+})();
+$('quickEasy').onclick=()=>enter('easy');
+$('quickLearn').onclick=()=>Duo.training();
+$('quickVoyage').onclick=async()=>{tab='play';await openFamily();if($('openVoyage')&&$('family').classList.contains('show'))Duo.open('voyage')};
+
+const Garden=(()=>{
+ const A=Voyage,view=$('gardenView'),tools=$('gardenTools'),msg=$('gardenMsg');
+ let sock,data,pick=-1,pending=false,grid,star,shelf,storeButton,guide,award,phrase;
+ const stats={visits:0,messages:0,ms:0};
+ // Small reusable SVG sprites. No user-provided strings are interpolated.
+ function sprite(i,living=false){
+   const oval=(x,y,r,h,c)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+h+'" fill="'+c+'"/>',
+   dot=(x,y,r,c)=>oval(x,y,r,r,c),p=(d,c)=>'<path d="'+d+'" fill="'+c+'"/>',
+   box=(x,y,w,h,c,r=2)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>',
+   layer=(t,a)=>'<g transform="'+t+'">'+a+'</g>';
+   const wood='#985734',gold='#ffbd41',light='#fff1c6',bark='#713e34',leaf='#2c9762',aqua='#31bcd6',cream='#fff9e8';
+   let art='';
+   function bloom(x,y,c,d=1){
+     let petals='';
+     for(let j=0;j<6;j++)petals+=layer('rotate('+j*60+')',oval(0,-5,3.2,4,c));
+     return layer('translate('+x+' '+y+') scale('+d+')',box(-1,0,2,15,leaf)+oval(4,10,5,2.8,leaf)+oval(-4,12,5,2.5,'#71b83b')+petals+dot(0,0,3.6,c===gold?wood:gold));
+   }
+   const flora={0:cream,1:'#ff7166',4:'#ff84af',6:'#ff8647',7:'#ffc530',11:'#8eacff',16:'#ffe459',17:'#ba99ff',23:'#f34b53',25:'#a569fc',31:cream,32:gold};
+   if(i in flora){
+     const c=flora[i],isBed=[1,7,17,23,31].includes(i);
+     art=oval(32,48,23,8,leaf);
+     if(isBed)art+=box(5,37,54,16,i===7?'#687f8a':wood,5)+box(5,34,54,12,i===7?'#b0c3c9':'#e7a259',5)+oval(32,38,23,5,bark);
+     art+=bloom(16,32,c,.82)+bloom(47,30,c,.87)+bloom(31,i===32?17:24,c,i===32?1.65:1.17);
+     if(i===23)art+=dot(16,38,5,'#f34b53')+dot(40,36,5,'#ff7476');
+   }else if([2,9,13,18,24,30,34].includes(i)){
+     const pine=i===2||i===13;
+     const [c,f]=({13:['#137485','#47bbac'],18:['#519535','#a7cd3d'],24:['#ff889f','#ffc1ce'],30:['#db6635','#ffb636'],34:['#9265dc','#ee8bd3']})[i]||[leaf,'#80c948'];
+     art=box(27,29,10,27,bark,3)+box(27,32,6,21,'#b97740');
+     if(pine)for(let y=0;y<3;y++)art+=layer('translate(32 '+(47-y*11)+') scale('+(1-y*.15)+')',p('M-25 -3 Q0 7 25 -3 L0 -31Z',c)+p('M-21 -8 Q0 -2 18 -10 L0 -31Z',f));
+     else{
+       art+=oval(32,29,27,17,c)+dot(18,24,13,f)+dot(33,17,15,f)+dot(47,26,13,f)+oval(27,13,8,5,'#ffffff50');
+       if(i===18)for(let j=0;j<5;j++)art+=oval(9+j*11,32,4,10+j%2*6,f);
+       if([9,24,34].includes(i))art+=dot(17,23,4,i===9?'#ff5045':cream)+dot(34,12,4,i===9?'#ff584e':gold)+dot(44,31,4,i===9?'#e83044':cream);
+     }
+   }else if([5,10,22].includes(i)){
+     const c=i===22?cream:i===10?gold:'#eb9446';
+     art=box(10,26,5,27,bark)+box(49,26,5,27,bark)+box(6,35,52,10,wood)+box(6,32,52,8,c)+box(6,16,52,13,c)+box(8,16,48,3,light)+dot(13,23,2,wood)+dot(50,23,2,wood);
+   }else if([8,12,20,21,28,35].includes(i)){
+     const c=i===35?gold:i===28?'#ada4ff':'#abddd6';
+     art=oval(32,41,30,16,'#638c9b')+oval(32,38,30,15,c)+oval(32,38,26,12,aqua)+oval(29,40,19,7,'#6ee6ea');
+     if(i===8||i===21)art+=oval(18,39,9,4,leaf)+oval(43,34,8,4,leaf)+(i===21?bloom(44,28,'#ff9aaf',.68):'')+oval(33,44,6,2,cream);
+     else art+=box(27,23,10,20,'#6288a2')+oval(32,22,18,10,c)+oval(32,20,17,6,aqua)+p('M25 21Q32 -12 39 21Z',cream)+dot(32,6,4,c)+(i===20?'':box(19,21,4,16,'#cefbff')+box(42,21,4,16,'#cefbff'));
+   }else if(i===3){
+     const dog=box(18,28,29,21,'#e69444',9)+oval(33,43,11,5,cream)+p('M20 35 Q4 12 6 29 Q7 42 20 42Z',gold)+dot(44,24,15,'#ffbb60')+oval(32,20,6,10,wood)+oval(51,29,10,7,cream)+dot(48,20,2.8,bark)+dot(57,26,3,bark)+box(32,36,18,4,'#ed5249');
+     art='<g class="'+(living?'puppy':'')+'"><g class="feet">'+box(22,40,7,14,light)+box(39,40,7,14,light)+'</g><g class="pup">'+dog+'</g><g class="nap">'+p('M38 7h12l-7 9h8v4H37l7-10h-6Z',cream)+oval(39,47,23,9,'#ffbc67')+oval(47,48,10,6,cream)+box(43,41,7,2,bark)+'</g></g>';
+   }else{
+     const roof=i===19?gold:i===33?'#4a9e97':i===29?'#5b78aa':'#d65447';
+     art=box(12,22,40,31,light)+box(15,29,34,2,'#ddac72')+box(26,34,13,19,bark,5)+box(15,34,8,10,aqua)+box(42,34,8,10,aqua)+p('M3 27L32 3 61 27Z',roof)+p('M3 27L32 3 23 27Z','#ffffff42')+box(5,25,54,4,wood);
+     if(i===19)art+=oval(32,43,12,10,bark);
+     if(i===26)art+=oval(32,20,29,15,roof)+dot(15,20,5,cream)+dot(32,14,6,cream)+dot(46,23,4,cream);
+     if(i===15||i===27){
+       if(i===15)art=box(30,21,5,32,wood);
+       for(let k=0;k<4;k++)art+=layer('rotate('+(k*90+20)+' 32 28)',p('M32 28L30 4H43L40 21Z',i===27?(k%2?aqua:cream):[gold,'#ed646e','#7c99ef',cream][k]));
+       art+=dot(32,28,5,wood);
+     }
+   }
+   return '<svg aria-hidden="true" viewBox="0 0 64 64">'+oval(32,53,i===3?16:24,6,'#215d473d')+art+'</svg>';
+ }
+ function message(t){msg.textContent=t}
+ function select(i){
+   pick=i;paint();
+   message(i<0?'장식을 고른 뒤 빈 곳을 누르세요.':A.decor[i]+' · 옮길 빈 곳을 누르세요.');
+ }
+ function plant(at){
+   if(pending||pick<0||sock?.readyState!==1)return;
+   pending=true;
+   sock.send(JSON.stringify({v:1,op:'plant',rev:data.rev,item:pick,at,req:crypto.getRandomValues(new Uint32Array(4)).join('-')}));
+ }
+ function build(){
+   const head=node(view,'div',null,'gardenSky');
+   phrase=node(head,'b',hubState.room.name+'의 정원');star=node(head,'span');
+   grid=node(view,'div',null,'grass27');grid.id='grass';
+   for(let j=0;j<56;j++){
+     const b=act(grid,'','land'+j,()=>{
+       if(b.item>=0)select(b.item===pick?-1:b.item);
+       else if(pick>=0)plant(j);else message('아래에서 장식을 먼저 골라 주세요.');
+     });b.item=-2;
+   }
+   const row=node(tools,'div',null,'quickFamily');
+   storeButton=act(row,'보관하기','putAway',()=>plant(-1));act(row,'선택 취소','unselect',()=>select(-1));
+   guide=node(tools,'p','같은 장식은 한 곳에만 놓여요. 다시 선택하면 이동할 수 있어요. 협동 모험의 별로 새 장식을 얻어요. 정원은 돌보지 않아도 그대로예요.');guide.hidden=true;
+   shelf=node(tools,'div',null,'decor27');
+   A.decor.forEach((name,i)=>{
+     const b=act(shelf,'','decor'+i,()=>{if(data.total>=A.thresholds[i])select(pick===i?-1:i);else message('가족 별 '+A.thresholds[i]+'개가 필요해요.')});
+     b.innerHTML=sprite(i);node(b,'b',name);node(b,'small');
+   });
+   award=node(tools,'div');
+ }
+ function paint(){
+   const {total,items}=data;
+   star.textContent='★ '+total+' / 300';
+   const map=Array(56).fill(-1);
+   for(const k in items)map[items[k]]=+k;
+   map.forEach((i,j)=>{
+     const b=grid.children[j];
+     if(b.item!==i){b.item=i;b.innerHTML=i<0?'':sprite(i,!settings.lite);b.setAttribute('aria-label',(j+1)+'번 '+(A.decor[i]||'빈 땅'))}
+     b.className=i>=0&&i===pick?'chosen':i<0&&pick>=0?'available':'';
+   });
+   storeButton.disabled=!(pick in items);
+   A.decor.forEach((_,i)=>{
+     const b=shelf.children[i],locked=total<A.thresholds[i];
+     b.className=locked?'locked':i===pick?'chosen':'';
+     b.lastChild.textContent=locked?'★ '+A.thresholds[i]:i in items?'배치 중':'놓기';
+   });
+   if(award.total!==total){award.total=total;award.replaceChildren();JourneyMenu.badges(award,data)}
+ }
+ function close(){
+   if(sock){sock.onclose=sock.onmessage=sock.onopen=null;sock.close()}
+   for(const el of [view,tools]){
+     for(const b of el.querySelectorAll('button')){b.onclick=null;b.replaceChildren()}
+     el.replaceChildren();
+   }
+   sock=grid=award=guide=star=storeButton=shelf=data=phrase=null;
+   pick=-1;pending=false;
+ }
+ function open(){
+   if(!writer||online||hubState?.voyageVersion!==1||!hubState.room)return;
+   close();show('garden27');stats.visits++;message('정원에 들어가는 중…');
+   const ws=sock=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/family/garden?v=1');
+   ws.onopen=()=>ws.send(JSON.stringify({v:1,op:'watch'}));
+   ws.onmessage=e=>{
+     const t=performance.now(),next=JSON.parse(e.data);
+     if(sock!==ws||next.v!==1||next.type!=='garden')return;
+     const initial=!data;
+     if(initial)build();
+     if(!initial&&next.rev!==data.rev||pending)pick=-1;
+     data=next;pending=false;paint();
+     message(next.err?'변경을 반영하지 못했어요. 최신 정원에서 다시 선택하세요.':initial?'장식을 고르고 빈 곳을 눌러 보세요.':'가족 정원을 함께 저장했어요.');
+     stats.messages++;stats.ms+=performance.now()-t;
+   };
+   ws.onclose=()=>{if(sock===ws){close();message('연결이 종료됐어요. 가족방에서 다시 열어 주세요.')}};
+ }
+ $('gardenBack').onclick=()=>{close();openFamily()};
+ $('gardenHelp').onclick=()=>{if(guide)guide.hidden=!guide.hidden};
+ new MutationObserver(()=>{if(sock&&!$('garden27').classList.contains('show'))close()}).observe($('garden27'),{attributes:true,attributeFilter:['class']});
+ return {open,close,stats,get state(){return data}};
+})();
+
 const Duo=(()=>{
  const E=teamRules(SHAPES),L=practiceRules({SHAPES,startFX,resolve24});
  const labels={soft:'편안한 협동',normal:'일반 협동',expert:'고급 협동'};
@@ -4246,7 +4731,7 @@ const Duo=(()=>{
  function status(){
    if(!game&&!study)return;
    const s=study?null:game.state,el=$('notice26');
-   let text=study?L.lessons[study.n-1].tip:!s.free[me]?s.free[1-me]?'잠시 기다리세요 · 상대가 줄을 지우면 다시 놓을 수 있어요':s.swaps?'두 사람 모두 막힘 · 교체를 사용하세요':'놓을 자리가 없어요':s.combo?'콤보 기회 '+(E.levels[s.kind]-s.miss)+'회 · 연속 협동 +100':'블록을 누른 뒤 첫 줄의 첫 칸을 선택하세요';
+   let text=study?L.lessons[study.n-1].tip:!s.free[me]?s.free[1-me]?'잠시 기다리세요 · 상대가 줄을 지우면 다시 놓을 수 있어요':s.swaps?'두 사람 모두 막힘 · 교체를 사용하세요':'놓을 자리가 없어요':s.combo?'콤보 기회 '+((s.adv&&!s.adv.soft?5:E.levels[s.kind])-s.miss)+'회 · 연속 협동 +100':'블록을 누른 뒤 첫 줄의 첫 칸을 선택하세요';
    if(!study&&s.kind==='soft'&&!s.free.some(Boolean))text='둘 다 막혔어요 · 구조 또는 교체를 선택하세요';
    text26('notice26',notice||(pending?'서버 확인 중…':mark?'상대에게 추천할 칸을 누르세요':text));
    const flash=notice?'1':'0';if(el.dataset.flash!==flash)el.dataset.flash=flash;
@@ -4276,10 +4761,10 @@ const Duo=(()=>{
    closePanel();clearInput();held=-1;mark=false;notice='';signal=[];ping=[];
    if(!$('duo26').classList.contains('show'))show('duo26');
    Sound.init();Sound.startBgm();
-   desk.classList.toggle('learn',!!study);
+   desk.classList.toggle('learn',!!study);desk.classList.toggle('voyage',!!game?.state.adv);
    $('pairMenu').textContent=study?'‹ 연습':'Ⅱ 저장';
    $('pairMenu').onclick=study?training:()=>transmit('pause');
-   $('pairMore').textContent=study?'다시':'메뉴';
+   $('pairMore').textContent=study?'다시':game.state.adv?'도움말':'메뉴';
    $('pairMore').onclick=study?()=>lesson(study.n):()=>options();
    bar.replaceChildren();
    if(study)act(bar,'연습 목록','studyList',training);
@@ -4291,7 +4776,7 @@ const Duo=(()=>{
        held=h.slot;advice=h;paint();tip('테두리 안쪽을 눌러 배치하세요.');
      });
      if(kind!=='expert')act(bar,'교체','duoSwap',()=>forSlot('swap'));
-     if(kind==='soft')act(bar,'선물','duoGift',()=>forSlot('gift'));
+     if(kind==='soft'&&!game.state.adv)act(bar,'선물','duoGift',()=>forSlot('gift'));
      act(bar,'표시','duoPing',()=>{const before=mark;clearInput();mark=!before;paint()});
      if(kind==='soft')act(bar,'구조','duoRescue',()=>requestVote('rescue'));
      act(bar,'저장','duoPause',()=>transmit('pause')).hidden=true;
@@ -4305,12 +4790,13 @@ const Duo=(()=>{
  function fit(){
    if(!$('duo26').classList.contains('show'))return;
    desk.style.removeProperty('--edge');
-   if(innerWidth/innerHeight<1.1){
+   if(!matchMedia('(min-aspect-ratio:11/10),(min-width:650px) and (min-aspect-ratio:9/10)').matches){
      const y=$('pairHeader').offsetHeight+$('control26').offsetHeight+parseFloat(getComputedStyle(desk).rowGap)*2+8;
-     desk.style.setProperty('--edge',Math.max(130,Math.min(innerWidth*.97,innerHeight-y,740))+'px');
+     desk.style.setProperty('--edge',Math.max(130,Math.min(innerWidth*.97,innerHeight-y-parseFloat(getComputedStyle($('duo26')).paddingTop)-parseFloat(getComputedStyle($('duo26')).paddingBottom),920))+'px');
    }
 
  }
+ new ResizeObserver(()=>{if(!drag&&!contact)fit()}).observe($('pairHeader'));
  function shape(el,p){
    const code=p?p.k+'_'+p.color:'empty';
    if(el.code!==code){
@@ -4338,7 +4824,7 @@ const Duo=(()=>{
    const axes=guide?resolve24(study.b,study.x,L.lessons[study.n-1],guide).axes:[];
    const removing=game?.vote?.at||[];
    for(let j=0;j<n*n;j++){
-     const cell=tiles.children[j],v=s.board[j],code=study?.x.cells[j];
+     const cell=tiles.children[j],v=s.board[j],code=study?.x.cells[j]||s.adv?.fx[j];
      const ghost=preview.includes(j)||advice?.at.includes(j);
      const cls='cell'+(v?' filled':'')+(axes.includes(j>>3)||axes.includes(8+j%8)?' line26':'')+(guided?.includes(j)?' hint26':'')+(signal.includes(j)?' partner26':'')+(ping.includes(j)?' ping26':'')+(removing.includes(j)?' remove26':'')+(ghost?' local26':'');
      const color=ghost&&h[held]?COLORS[h[held].color-1]:v?COLORS[v-1]:'';
@@ -4357,13 +4843,18 @@ const Duo=(()=>{
      $('pairScore').textContent=l.title+' · '+Math.min(l.amount,L.value(study))+' / '+l.amount;
      $('pairLines').textContent=study.turn+'수 · '+study.lines+'줄 · '+study.combo+'콤보';
    }else{
+     if(s.adv){
+       text26('pairName',JourneyMenu.title(s.adv));
+       text26('pairScore','남음 · '+Voyage.label(s));
+       text26('pairLines',(s.adv.cap-s.moves)+'수 남음 · '+s.combo+'콤보 · ★★★ '+Math.max(0,s.adv.three-s.moves)+'수');
+     }else{
      text26('pairName',labels[s.kind]+' '+n+'×'+n);
      text26('pairScore',num23(s.score)+'점');
-     text26('pairLines',s.lines+'줄 · ×'+s.combo+' · 올 클리어 '+s.all);
+     text26('pairLines',s.lines+'줄 · ×'+s.combo+' · 올 클리어 '+s.all);}
      [me,1-me].forEach((i,k)=>{
        const badge=+SafeStorage.get('team26_'+hubState.me.id,-1);
        const a=s.people[i],name=k?Array.from(game.names[i]).slice(0,6).join(''):'나'+(listData?.titles.includes(badge)?' · '+E.titles[badge][0]:'');
-       text26(k?'peer26':'mine26',name+(k?(game.ready[i]?' · 접속 ▾':' · 대기'):'')+'\n'+a.moves+'수 · '+num23(a.points)+'점');
+       text26(k?'peer26':'mine26',s.adv?(k?name+' · 블록 보기 ▾':num23(s.score)+'점') :name+(k?(game.ready[i]?' · 접속 ▾':' · 대기'):'')+'\n'+a.moves+'수 · '+num23(a.points)+'점');
      });
      $('peer26').onclick=peerHand;
      if($('duoSwap'))text26('duoSwap','교체 '+(s.swaps<0?'∞':s.swaps));
@@ -4470,9 +4961,15 @@ const Duo=(()=>{
  function options(){
    openPanel('함께하는 퍼즐');
    para(sheet,'파란 테두리는 내 선택, 주황 점선은 상대가 놓으려는 자리예요. 서로 연달아 줄을 지우면 추가 100점!\n공동 최고 콤보 '+game.state.max+' · 협동 '+game.state.relays+'회');
-   if(game.state.kind==='soft')para(sheet,'선물은 내 블록이 2개 이상이고 상대 슬롯이 비어 있을 때 가능해요. 받은 블록은 다시 보낼 수 없어요.');
+   if(game.state.adv){
+     const a=game.state.adv;
+     para(sheet,'★★★ '+a.three+'수 · ★★ '+a.two+'수 · ★ '+a.cap+'수 이내');
+     para(sheet,'블록을 고르고 놓을 칸을 누르세요. 표시를 누르고 빈칸을 짚으면 가족에게 보여요. 줄을 지워 보석을 모으고 얼음과 돌은 두 번 맞혀요. 상자는 적힌 줄 수만큼 지우면 열려요.');
+     para(sheet,'동시는 한 수에 여러 줄을 지우는 목표예요. 올 클리어는 판을 비우면 성공해요. 콤보는 둘이 함께 쌓아요.');
+     if(a.soft)para(sheet,'교체는 선택한 블록을 한 칸으로 바꿔요. 함께 구조하면 특수 칸을 남기고 두 사람에게 한 칸씩 줘요.');
+   }else if(game.state.kind==='soft')para(sheet,'선물은 내 블록이 2개 이상이고 상대 슬롯이 비어 있을 때 가능해요. 받은 블록은 다시 보낼 수 없어요.');
    act(sheet,'저장 후 멈추기','pairStop',()=>transmit('pause'));
-   for(const k of ['finish','reset','delete'])act(sheet,votes[k]+' 요청','ask_'+k,()=>requestVote(k));
+   for(const k of game.state.adv?['reset','delete']:['finish','reset','delete'])act(sheet,votes[k]+' 요청','ask_'+k,()=>requestVote(k));
    back();
  }
  function requestVote(action){
@@ -4507,7 +5004,7 @@ const Duo=(()=>{
    const {others,saved,ranks,records,titles}=listData;
    club('두 사람의 퍼즐',hubState.room.name+' · 공동 보드');
    const tabs=node(content,'div',null,'row23');
-   for(const [key,name] of Object.entries({play:'함께하기',rank:'협동 랭킹',badges:'칭호'}))act(tabs,name,'team_'+key,()=>{page=key;directory()},key===page?'picked':'');
+   for(const [key,name] of Object.entries({play:'함께하기',...(listData.voyage?{voyage:'모험'}:{}),rank:'협동 랭킹',badges:'칭호'}))act(tabs,name,'team_'+key,()=>{page=key;directory()},key===page?'picked':'');
    if(page==='rank'){
      for(const key in labels){
        const el=node(content,'div',null,'card26'),best=records[key];
@@ -4533,11 +5030,12 @@ const Duo=(()=>{
      node(content,'h3','함께 이어하기');
      for(const g of saved){
        const el=node(content,'div',null,'card26');
-       node(el,'b',g.name+' · '+labels[g.kind]+' '+g.n+'×'+g.n);
+       node(el,'b',g.name+' · '+(g.level?'모험 '+g.level:labels[g.kind])+' '+g.n+'×'+g.n);
        para(el,num23(g.score)+'점 · '+g.moves+'수');
        act(el,g.waiting?'상대 대기 중 · 합류':'이어서 하기','resume_'+g.id,()=>transmit('enter',{id:g.id}),'primary');
      }
    }
+   if(page==='voyage'&&listData.voyage)return JourneyMenu.list(content,listData,transmit,directory);
    const el=node(content,'div',null,'card26');
    node(el,'strong','새 협동 게임');
    if(!others.length)return para(el,'가족방의 다른 구성원도 협동 대기실을 열면 함께할 수 있어요.');
@@ -4549,7 +5047,13 @@ const Duo=(()=>{
  }
  function result(g){
    results=true;game=null;pending='';closePanel();sessionStorage.removeItem('bb26_pair');
-   const s=g.state;club('함께 완성했어요',labels[s.kind]+' · '+num23(s.score)+'점');
+   const s=g.state;
+   if(s.adv){
+     page='voyage';clearInput();if(s.adv.stars)Sound.allClear();
+     club(s.adv.stars?'모험 성공!':'다시 도전해요',Voyage.worlds[s.adv.w]+' · '+num23(s.score)+'점');
+     return JourneyMenu.result(content,g,me,transmit,()=>{results=false;directory()});
+   }
+   club('함께 완성했어요',labels[s.kind]+' · '+num23(s.score)+'점');
    const el=node(content,'div',null,'card26');
    node(el,'strong',s.lines+'줄 · 최대 '+s.max+'콤보 · 올 클리어 '+s.all);
    s.people.forEach((a,i)=>para(el,g.names[i]+' · '+a.moves+'수 · '+num23(a.points)+'점'));
@@ -4593,7 +5097,7 @@ const Duo=(()=>{
    }
    results=false;me=m.index;game=g;signal=[];ping=[];
    if(g.phase==='invite'||g.phase==='waiting'){
-     club(g.phase==='invite'?'협동 신청':'잠시 멈춤',g.names[1-me]+' · '+labels[g.state.kind]+' '+g.state.n+'×'+g.state.n);
+     club(g.phase==='invite'?'협동 신청':'잠시 멈춤',g.names[1-me]+' · '+(g.state.adv?JourneyMenu.title(g.state.adv):labels[g.state.kind])+' '+g.state.n+'×'+g.state.n);
      $('clubBack').hidden=true;
      if(g.phase==='waiting'){
        sessionStorage.setItem('bb26_pair',g.id);
@@ -4630,7 +5134,7 @@ const Duo=(()=>{
  }
  function connect(){
    if(!activeClub)return;
-   const sock=ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/family/team?v=1');
+   const sock=ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/family/team?v=1'+(hubState.voyageVersion===1?'&voyage=1':''));
    sock.onmessage=e=>{
      if(ws!==sock)return;
      const t=performance.now();again=0;event(JSON.parse(e.data));stats26.processing+=performance.now()-t;stats26.messages++;
@@ -4643,9 +5147,9 @@ const Duo=(()=>{
      if(!stop)delay=setTimeout(connect,Math.min(4000,500*again));
    };
  }
- function open(){
+ function open(mode){
    if(activeClub||!writer||online||!hubState?.room||hubState.teamVersion!==1)return;
-   study=null;activeClub=true;page='play';listData=null;game=null;results=false;again=0;
+   study=null;activeClub=true;page=mode==='voyage'?'voyage':'play';listData=null;game=null;results=false;again=0;
    $('clubBack').textContent='‹ 가족방';$('clubBack').onclick=leave;
    club('협동 대기실','서버에 연결 중…');connect();
  }
